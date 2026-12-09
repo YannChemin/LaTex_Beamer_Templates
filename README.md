@@ -1,6 +1,6 @@
 # LaTeX Beamer templates (16:9)
 
-Five themed slide-deck templates. Each folder is self-contained: copy it,
+Six themed slide-deck templates. Each folder is self-contained: copy it,
 run `make`, then replace the example slides. Each one builds a
 `presentation.pdf` that shows every slide type of its theme once, and each
 has a `make check` gate that fails if a frame overflows its page or a line
@@ -12,6 +12,7 @@ runs past the margin.
 | [`CyberPunk/`](CyberPunk/) | neon city: void ground, scanlines, yellow / cyan / magenta, notched cards, glitch titles; brand hooks with a placeholder brand | Orbitron, Rajdhani |
 | [`Grimdark/`](Grimdark/) | gothic power armour: gunmetal plates, gold trim, chapter blue, wax seals, parchment scroll | Cinzel, EB Garamond, Missaali |
 | [`DwarvenLore/`](DwarvenLore/) | halls under the mountain with Art Deco: stone and green marble, gold and forge fire, centred carved titles, sunbursts, stepped corners | Marcellus SC, Federo, Josefin Sans, Cabin |
+| [`ElvenLore/`](ElvenLore/) | the valley at twilight with Art Nouveau: ivory vellum, leaf green and autumn gold, whiplash rules, vines, arched panels, halos and starlight | Federant, Elsie, Cormorant Garamond |
 | [`DungeonKitchen/`](DungeonKitchen/) | field-kitchen journal: burnt paper, hand-inked lines, recipe cards, speech bubbles, chalkboard, stamps, balance chart | Alegreya, Alegreya Sans, Comic Neue |
 
 ## Title pages
@@ -27,7 +28,7 @@ runs past the margin.
   </tr>
   <tr>
     <td align="center"><img src="previews/DwarvenLore_title.png" alt="DwarvenLore title page" width="420"><br><b>DwarvenLore</b></td>
-    <td></td>
+    <td align="center"><img src="previews/ElvenLore_title.png" alt="ElvenLore title page" width="420"><br><b>ElvenLore</b></td>
   </tr>
 </table>
 
@@ -54,6 +55,10 @@ Each example deck shows every slide type of its theme once.
 **DwarvenLore**
 
 ![DwarvenLore, all slides](previews/DwarvenLore.png)
+
+**ElvenLore**
+
+![ElvenLore, all slides](previews/ElvenLore.png)
 
 ## Use
 

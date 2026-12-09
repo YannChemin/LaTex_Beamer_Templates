@@ -1,0 +1,384 @@
+%% beamerthemeelvenlore -- the valley at twilight, in Art Nouveau.
+%%
+%% The look: ivory vellum, deep green ink, sage and leaf green, autumn gold
+%% and copper, a dusk-blue sky; organic and asymmetric, with Art Nouveau as
+%% the second voice (whiplash curves, leaves and vines, arched panels, halo
+%% discs). Titles in a Nouveau face (Federant), kicker and numerals in an
+%% ornamental one (Elsie), text in Cormorant Garamond. Every ornament
+%% (emblem, halo, vines, leaves, sparkles) is original TikZ.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \el.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemeelvenlore}[2026/12/09 ElvenLore]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,fit,arrows.meta,shapes.geometric,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{elpaper}{HTML}{F3EEE1}   % vellum
+\definecolor{elcard}{HTML}{FBF8F0}    % panel fill
+\definecolor{elmist}{HTML}{E6E7DD}    % table rows, mist
+\definecolor{elink}{HTML}{22403D}     % deep green ink: text
+\definecolor{elsage}{HTML}{7E9C84}    % sage: rules, quiet structure
+\definecolor{elleaf}{HTML}{4E7A5A}    % leaf green: the default accent, passed
+\definecolor{elgold}{HTML}{B8913F}    % autumn gold: ornament, emphasis
+\definecolor{elpale}{HTML}{E4CF94}    % pale gold: halo, highlights
+\definecolor{elrose}{HTML}{A8604A}    % copper-rose: risk, alerts
+\definecolor{eldusk}{HTML}{46648A}    % dusk blue: the system side
+\definecolor{elnight}{HTML}{1E3340}   % night: code panel
+\definecolor{elsilver}{HTML}{C9D2D4}  % starlight
+\definecolor{eldim}{HTML}{7D8478}     % secondary text
+
+\setbeamercolor{normal text}{fg=elink,bg=elpaper}
+\setbeamercolor{background canvas}{bg=elpaper}
+\setbeamercolor{frametitle}{fg=elink}
+\setbeamercolor{structure}{fg=elleaf}
+\setbeamercolor{alerted text}{fg=elrose}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\elfontpath}{fonts/}
+\setmainfont{Cormorant Garamond}[
+  Path=\elfontpath, Scale=1.16, Numbers=Lining,
+  UprightFont=CormorantGaramond-SemiBold.ttf, ItalicFont=CormorantGaramond-SemiBoldItalic.ttf,
+  BoldFont=CormorantGaramond-Bold.ttf, BoldItalicFont=CormorantGaramond-BoldItalic.ttf]
+\setsansfont{Cormorant Garamond}[
+  Path=\elfontpath, Scale=1.16, Numbers=Lining,
+  UprightFont=CormorantGaramond-SemiBold.ttf, ItalicFont=CormorantGaramond-SemiBoldItalic.ttf,
+  BoldFont=CormorantGaramond-Bold.ttf, BoldItalicFont=CormorantGaramond-BoldItalic.ttf]
+\renewcommand{\familydefault}{\rmdefault}
+\usefonttheme{serif}
+\newfontfamily\nouveau{Federant}[Path=\elfontpath, UprightFont=Federant-Regular.ttf]
+\newfontfamily\elsie{Elsie}[Path=\elfontpath, UprightFont=Elsie-Regular.ttf]
+%% Labels: bold small capitals, spaced (a family of its own, so the word
+%% spaces widen with the letters).
+\newfontfamily\ellabel{Cormorant Garamond}[Path=\elfontpath, Scale=1.16,
+  UprightFont=CormorantGaramond-Bold.ttf, Letters=SmallCaps, LetterSpace=6,
+  WordSpace={1.4,1,0.3}]
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\newfontfamily\elsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\elsym}[1]{{\elsymfont#1}}
+\newunicodechar{→}{\elsym{→}}
+\newunicodechar{←}{\elsym{←}}
+\newunicodechar{↔}{\elsym{↔}}
+\newunicodechar{✓}{\elsym{✓}}
+\newunicodechar{✗}{\elsym{✗}}
+\newunicodechar{⚠}{\elsym{⚠}}
+\newunicodechar{×}{\elsym{×}}
+\newunicodechar{≥}{\elsym{≥}}
+\newunicodechar{≤}{\elsym{≤}}
+\newunicodechar{❧}{\elsym{❧}}
+
+%% -------------------------------------------------------------- ornaments
+\tikzset{
+  %% A pointed leaf along the x axis, from the origin, length 1.
+  pics/elleafpic/.style={code={
+    \path[fill=#1] (0,0) .. controls (0.3,0.2) and (0.7,0.2) .. (1,0)
+      .. controls (0.7,-0.2) and (0.3,-0.2) .. (0,0) -- cycle;
+    \draw[elpaper,line width=0.3pt,opacity=0.7] (0.08,0) -- (0.85,0);
+  }},
+  pics/elleafpic/.default=elleaf,
+  %% A four-pointed sparkle, radius 1.
+  pics/elsparkle/.style={code={
+    \fill[#1] (0,1) .. controls (0.12,0.12) .. (1,0) .. controls (0.12,-0.12) .. (0,-1)
+      .. controls (-0.12,-0.12) .. (-1,0) .. controls (-0.12,0.12) .. (0,1) -- cycle;
+  }},
+  pics/elsparkle/.default=elgold,
+  %% The halo: an Art Nouveau disc of rings, beads and petals. Radius 1.
+  pics/elhalo/.style={code={
+    \fill[elpale,opacity=0.55] (0,0) circle (1);
+    \draw[elgold,line width=1.1pt] (0,0) circle (1);
+    \draw[elgold,line width=0.4pt] (0,0) circle (0.9);
+    \foreach \a in {0,10,...,350} \fill[elgold] (\a:0.95) circle (0.018);
+    \foreach \a in {0,30,...,330}
+      \draw[elgold,line width=0.45pt,rotate=\a] (0.55,0) .. controls (0.68,0.1) and (0.8,0.06) .. (0.86,0)
+        .. controls (0.8,-0.06) and (0.68,-0.1) .. (0.55,0);
+    \draw[elgold,line width=0.4pt] (0,0) circle (0.55);
+  }},
+  %% The emblem: a pointed arch with a vine curling up each side to a leaf
+  %% crown and a sparkle at the apex, standing on a halo. Unit: halo radius.
+  pics/elemblem/.style={code={
+    \pic {elhalo};
+    \path[fill=elnight,fill opacity=0.85,draw=elgold,line width=1pt]
+      (-0.3,-0.62) -- (-0.3,0.05) .. controls (-0.3,0.32) and (-0.12,0.48) .. (0,0.6)
+      .. controls (0.12,0.48) and (0.3,0.32) .. (0.3,0.05) -- (0.3,-0.62) -- cycle;
+    \foreach \s in {1,-1} {
+      \begin{scope}[xscale=\s]
+        \draw[elleaf,line width=1pt,line cap=round] (0.05,-0.72) .. controls (0.6,-0.6) and (0.62,-0.1)
+          .. (0.42,0.15) .. controls (0.28,0.34) and (0.3,0.52) .. (0.14,0.66);
+        \draw[elleaf,line width=0.8pt] (0.42,0.15) .. controls (0.6,0.25) and (0.62,0.4) .. (0.5,0.48)
+          .. controls (0.42,0.5) and (0.4,0.42) .. (0.46,0.38);
+        \pic[rotate=40,scale=0.28] at (0.55,-0.35) {elleafpic};
+        \pic[rotate=110,scale=0.24] at (0.5,-0.05) {elleafpic=elsage};
+        \pic[rotate=20,scale=0.22] at (0.3,0.42) {elleafpic};
+        \pic[rotate=150,scale=0.2] at (0.18,0.6) {elleafpic=elgold};
+      \end{scope}}
+    \pic[scale=0.13] at (0,0.78) {elsparkle=elgold};
+    \pic[scale=0.07] at (0,0.05) {elsparkle=elsilver};
+    \pic[scale=0.05] at (-0.12,-0.2) {elsparkle=elsilver};
+    \pic[scale=0.045] at (0.13,-0.35) {elsparkle=elsilver};
+  }},
+}
+\newcommand{\elemblem}[1][0.5]{\tikz[baseline=-0.5ex]\pic[scale=#1]{elemblem};}
+\newcommand{\elleaf}[1][elleaf]{\tikz[baseline=-0.6ex]\pic[scale=0.3]{elleafpic=#1};}
+\newcommand{\elsparkle}[1][elgold]{\tikz[baseline=-0.6ex]\pic[scale=0.12]{elsparkle=#1};}
+
+%% The whiplash rule: a curl at the start, a long wave that thins out, a
+%% leaf sprouting from it.
+\newcommand{\elrule}[1][0.5\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (0,-1.6mm) rectangle (1,2mm);
+    \draw[elgold,line width=0.9pt,line cap=round] (0.012,-0.2mm) arc[start angle=-90,end angle=200,radius=1.1mm];
+    \draw[elgold,line width=0.9pt,line cap=round] (0.012,-0.2mm) .. controls (0.15,-1.2mm) and (0.25,1.2mm) .. (0.45,0.2mm);
+    \draw[elgold,line width=0.5pt,line cap=round] (0.45,0.2mm) .. controls (0.62,-0.6mm) and (0.8,0.5mm) .. (1,0);
+    \pic[x=1cm,rotate=35,scale=0.32] at (0.24,0.5mm) {elleafpic};
+    \pic[x=1cm,rotate=-30,scale=0.24] at (0.33,0.3mm) {elleafpic=elsage};
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\elmargin}
+\setlength{\elmargin}{12mm}
+\setbeamersize{text margin left=\elmargin, text margin right=\elmargin}
+\setbeamertemplate{itemize item}{\raisebox{0.1ex}{\tikz\pic[rotate=30,scale=0.26]{elleafpic};}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\tikz\fill[elgold] (0,0) circle (0.5mm);}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{eldim}{\textendash}}
+\setbeamertemplate{enumerate item}{\textcolor{elgold}{\elsie\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{\textcolor{elsage}{\itshape\alph{enumii})}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=eldim}
+\setlength{\leftmargini}{1.5em}
+
+\newcommand{\elground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\elground}}
+%% The page frame: a thin gold line with rounded corners, a vine sprig in
+%% the lower left and the upper right (Nouveau likes asymmetry).
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \draw[elgold,line width=0.4pt,opacity=0.75,rounded corners=3mm]
+      (3mm,3mm) rectangle (\paperwidth-3mm,\paperheight-3mm);
+    \foreach \ox/\oy/\r in {3mm/3mm/0, \paperwidth-3mm/\paperheight-3mm/180} {
+      \begin{scope}[shift={(\ox,\oy)},rotate=\r]
+        \draw[elleaf,line width=0.7pt,line cap=round] (0,0) .. controls (6mm,1mm) and (10mm,5mm) .. (14mm,4mm)
+          .. controls (16mm,3.5mm) and (16mm,1.5mm) .. (14.5mm,1.8mm);
+        \pic[rotate=60,scale=0.3] at (5mm,1.2mm) {elleafpic};
+        \pic[rotate=10,scale=0.26] at (9mm,3.6mm) {elleafpic=elsage};
+        \pic[rotate=80,scale=0.22] at (11.5mm,4.4mm) {elleafpic=elgold};
+      \end{scope}}
+  \end{tikzpicture}}
+
+%% Frame titles: left, in Federant, over the whiplash rule.
+\setbeamertemplate{frametitle}{%
+  \vskip3.6mm%
+  \parbox{\dimexpr\paperwidth-2\elmargin\relax}{%
+    \raggedright\nouveau\Large\color{elink}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\normalfont\itshape\small\color{eldim}\insertframesubtitle\par}\fi}%
+  \par\vskip0.2mm\elrule\par
+  \vskip0.6mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% A vine runs along the foot, with a leaf at the current page; deck name
+%% on the left, a note in the middle, the page on the right.
+\newcommand{\elfooterclass}{set down by lamplight, for the council}
+\newcommand{\elfooterdeck}{Deck name}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\elprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\elmargin+8mm,10.5mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\elmargin,10.5mm)$);
+    \draw[elsage!60,line width=0.4pt] (bl) -- (br);
+    \draw[elleaf,line width=0.9pt,line cap=round] (bl) -- ($(bl)!\elprog!(br)$);
+    \pic[rotate=40,scale=0.3] at ($(bl)!\elprog!(br)$) {elleafpic};
+    \node[anchor=west,inner sep=0pt,font=\footnotesize] at ($(current page.south west)+(\elmargin+8mm,6.6mm)$)
+      {{\elsie\textcolor{elleaf}{\elfooterdeck}}\textcolor{elgold}{\ \elsym{❧}\ }%
+       \textcolor{eldim}{\itshape\insertsectionhead}};
+    \node[inner sep=0pt,font=\footnotesize] at ($(current page.south)+(0,6.6mm)$)
+      {\itshape\textcolor{eldim}{\elfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\footnotesize] at ($(current page.south east)+(-\elmargin,6.6mm)$)
+      {{\nouveau\textcolor{elgold}{\insertframenumber}}\textcolor{eldim}{\ of \inserttotalframenumber}};
+  \end{tikzpicture}%
+  \vskip14mm}
+
+%% ------------------------------------------------------------- arched panel
+%% \elpanelpath{node}{arch height}: a panel whose top rises in a soft
+%% pointed arch, as in a Nouveau poster or a valley window.
+\def\elpanelpath#1#2{%
+  (#1.south west) -- (#1.south east) -- ([yshift=-#2]#1.north east)
+  .. controls ([yshift=-0.3*#2]#1.north east) and ($(#1.north)!0.4!(#1.north east)$)
+  .. (#1.north) .. controls ($(#1.north)!0.4!(#1.north west)$) and ([yshift=-0.3*#2]#1.north west)
+  .. ([yshift=-#2]#1.north west) -- cycle}
+%% \elpanel{width}{at}{content}: centred content on an ivory arched panel
+%% with a gold double edge (title and closing slides). Set twice: once
+%% invisible to size the panel, then on top.
+\newcommand{\elpanel}[3]{%
+  \node[opacity=0,inner xsep=5mm,inner ysep=4.5mm] (elp) at (#2) {\parbox{#1}{\vspace*{4mm}#3}};
+  \path[fill=elcard,fill opacity=0.93,draw=elgold,line width=0.8pt] \elpanelpath{elp}{7mm};
+  \node[fit=(elp),inner sep=-1.1mm] (elpin) {};
+  \draw[elgold,line width=0.35pt] \elpanelpath{elpin}{6.4mm};
+  \node[inner xsep=5mm,inner ysep=4.5mm] at (#2) {\parbox{#1}{\vspace*{4mm}#3}};}
+
+%% ------------------------------------------------------------- title slide
+%% \elkicker is the ornamental line above the title; a longer title can
+%% renew \eltitlesize.
+\newcommand{\elkicker}{A tale of the valley}
+\newcommand{\eltitlesize}{\fontsize{26}{30}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \pic[scale=2.55] at ($(current page.south west)+(0.74\paperwidth,0.58\paperheight)$) {elemblem};
+    \elpanel{0.5\paperwidth}{$(current page.south west)+(0.33\paperwidth,0.47\paperheight)$}
+      {\raggedright
+       {\elsie\large\color{elgold}\elkicker\par}\vskip1.4mm
+       {\nouveau\eltitlesize\selectfont\color{elink}\inserttitle\par}\vskip1.6mm
+       {\itshape\large\color{elleaf}\insertsubtitle\par}\vskip1mm
+       \elrule[0.42\paperwidth]\par\vskip1.4mm
+       {\normalsize\color{elink}\insertauthor\par}
+       {\footnotesize\itshape\color{eldim}\insertinstitute\par}\vskip0.6mm
+       {\footnotesize\elsie\color{elgold}\insertdate\par}}
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \elsection{2}{Evidence}{what the data says}: the emblem on its halo, the
+%% numeral in Elsie, the title in Federant, on evening green.
+\newcommand{\elsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\elground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=2.5] at ($(current page.south west)+(0.27\paperwidth,0.5\paperheight)$) {elemblem};
+    \node[anchor=west,inner sep=0pt] at ($(current page.south west)+(0.5\paperwidth,0.5\paperheight)$)
+      {\parbox{0.44\paperwidth}{\raggedright
+        {\elsie\fontsize{54}{54}\selectfont\color{elpale}#1\par}\vskip2mm
+        {\nouveau\fontsize{24}{28}\selectfont\color{elpaper}#2\par}\vskip0.6mm
+        \elrule[0.38\paperwidth]\par\vskip1.6mm
+        {\itshape\large\color{elpale}#3\par}}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \elclosing{Fare Well.}{questions, contact}
+\newcommand{\elclosing}[2]{%
+  {\renewcommand{\elground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=1.6] at ($(current page.north)+(0,-26mm)$) {elemblem};
+    \elpanel{0.5\paperwidth}{$(current page.south)+(0,0.24\paperheight)$}
+      {\centering
+       {\nouveau\fontsize{22}{26}\selectfont\color{elink}#1\par}\vskip1mm
+       \elrule[0.3\paperwidth]\par\vskip1.4mm
+       {\itshape\color{elleaf}\normalsize #2\par}}
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ------------------------------------------------------------------ folios
+%% \begin{folio}[accent]{Title} ... \end{folio}: an ivory panel whose top
+%% rises in a soft arch, a double edge (accent outside, gold inside) and the
+%% title in spaced small capitals between two leaves. Accents: elleaf
+%% (default), elgold, eldusk, elrose, elsage. An empty title is allowed.
+\newcommand{\elflank}[2]{{\centering\color{#1}%
+  \tikz[baseline=-0.6ex]\pic[rotate=200,scale=0.24]{elleafpic=#1};\hspace{1mm}%
+  {\ellabel\footnotesize\MakeLowercase{#2}}\hspace{1mm}%
+  \tikz[baseline=-0.6ex]\pic[rotate=-20,scale=0.24]{elleafpic=#1};\par}}
+\newtcolorbox{folio}[2][elleaf]{enhanced, boxrule=0pt, arc=0pt,
+  left=3mm, right=3mm, top=4mm, bottom=2.4mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{elink}, before skip=1.4mm, after skip=1.4mm,
+  frame code={\path[fill=elink,opacity=0.08] ([xshift=0.7mm,yshift=-0.7mm]frame.south west)
+      rectangle ([xshift=0.7mm,yshift=-3mm]frame.north east);
+    \path[fill=elcard,fill opacity=0.95,draw=#1,line width=0.7pt] \elpanelpath{frame}{2.6mm};
+    \draw[elgold,line width=0.3pt] ([xshift=0.9mm,yshift=0.9mm]frame.south west)
+      -- ([xshift=-0.9mm,yshift=0.9mm]frame.south east) -- ([xshift=-0.9mm,yshift=-3.2mm]frame.north east);
+    \draw[elgold,line width=0.3pt] ([xshift=0.9mm,yshift=0.9mm]frame.south west)
+      -- ([xshift=0.9mm,yshift=-3.2mm]frame.north west);},
+  interior code={},
+  before upper={\if\relax\detokenize{#2}\relax\else\elflank{#1}{#2}\vskip1mm\fi}}
+
+%% \begin{lay} the one message \end{lay}: centred italic on a pale gold
+%% band, a vine curling in from each end.
+\newtcolorbox{lay}{enhanced, boxrule=0pt, arc=0pt, frame hidden,
+  colback=elpale, opacityback=0.35, left=14mm, right=14mm, top=2.6mm, bottom=2.6mm, boxsep=0pt,
+  fontupper=\centering\itshape\large\color{elink}, before skip=2mm, after skip=2mm,
+  overlay={%
+    \draw[elgold,line width=0.6pt] (frame.north west) -- (frame.north east);
+    \draw[elgold,line width=0.6pt] (frame.south west) -- (frame.south east);
+    \foreach \s/\c in {1/west,-1/east} {
+      \begin{scope}[shift={(frame.\c)},xscale=\s]
+        \draw[elleaf,line width=0.8pt,line cap=round] (1.5mm,-2mm) .. controls (4mm,3mm) and (9mm,2mm)
+          .. (8mm,-0.5mm) .. controls (7.4mm,-2mm) and (5.6mm,-1.2mm) .. (6.2mm,0);
+        \pic[rotate=60,scale=0.28] at (3.2mm,1.4mm) {elleafpic};
+        \pic[rotate=-20,scale=0.24] at (9.2mm,0.6mm) {elleafpic=elgold};
+      \end{scope}}}}
+
+%% --------------------------------------------------------------- starglass
+%% \begin{starglass}[label] commands \end{starglass}: silver text on a
+%% night-blue glass with a sparkle. Verbatim (a listing): needs [fragile].
+\newtcblisting{starglass}[1][]{enhanced, listing only, arc=2.4mm, boxrule=0.6pt,
+  colback=elnight, colframe=elgold,
+  listing options={basicstyle=\ttfamily\footnotesize\color{elsilver},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  left=3mm, right=2mm, top=5mm, bottom=2mm, boxsep=0pt,
+  before skip=1.4mm, after skip=1.4mm,
+  overlay={%
+    \node[anchor=west,font=\ellabel\scriptsize,text=elpale]
+      at ([xshift=3mm,yshift=-2.4mm]frame.north west) {starglass};
+    \node[anchor=east,font=\tiny\ttfamily,text=elsilver!80]
+      at ([xshift=-7mm,yshift=-2.4mm]frame.north east) {#1};
+    \pic[scale=0.16] at ([xshift=-3.6mm,yshift=-2.4mm]frame.north east) {elsparkle=elpale};}}
+
+%% --------------------------------------------------------------------- tags
+%% \eltag[text]{fill}{text}: a pill with a leaf; \eltagline{colour}{text}
+%% outlined. Presets: \evergreen (done, passed), \blossoming (in progress),
+%% \seedling (not started), \fading (a warning), \withered (failed).
+\tikzset{eltagshape/.style={rounded rectangle, inner xsep=3pt, inner ysep=1.2pt,
+  font=\ellabel\scriptsize}}
+\newcommand{\eltag}[3][elcard]{%
+  \tikz[baseline=(c.base)]\node[eltagshape,fill=#2,text=#1] (c) {\strut\MakeLowercase{#3}};}
+\newcommand{\eltagline}[2]{%
+  \tikz[baseline=(c.base)]\node[eltagshape,draw=#1,line width=0.45pt,text=#1] (c) {\strut\MakeLowercase{#2}};}
+\newcommand{\evergreen}{\eltag{elleaf}{evergreen}}
+\newcommand{\blossoming}{\eltag{eldusk}{blossoming}}
+\newcommand{\seedling}{\eltagline{elsage}{seedling}}
+\newcommand{\fading}{\eltag[elink]{elpale}{fading}}
+\newcommand{\withered}{\eltag{elrose}{withered}}
+
+%% ------------------------------------------------------------- sparkle rating
+%% \elstars{label}{n}: a rating out of five as sparkles (\elstars[3] for
+%% another scale).
+\newcommand{\elstars}[3][5]{\par\noindent\hbox to \linewidth{#2\hfill
+  \tikz[baseline=-0.7ex]{\foreach \i in {1,...,#1} {
+    \ifnum\i>#3\relax\pic[scale=0.15] at (\i*4.2mm,0) {elsparkle=elsage!45};
+    \else\pic[scale=0.15] at (\i*4.2mm,0) {elsparkle=elgold};\fi}}}\par}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{elsage}
+\newcommand{\colhead}[1]{\leavevmode{\ellabel\footnotesize\color{elleaf}\MakeLowercase{#1}}}
+\newcommand{\colheadc}[2]{\leavevmode{\ellabel\footnotesize\color{#1}\MakeLowercase{#2}}}
+\newcommand{\elrows}{\rowcolors{2}{elcard!60!elpaper}{elmist}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{eldusk}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\elfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{eldim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{elgold}{#1}}}
+\newcommand{\leaf}[1]{\NoCaseChange{\textcolor{elleaf}{#1}}}
+\newcommand{\dusk}[1]{\NoCaseChange{\textcolor{eldusk}{#1}}}
+\newcommand{\rose}[1]{\NoCaseChange{\textcolor{elrose}{#1}}}
+\newcommand{\bignum}[2][elgold]{{\nouveau\fontsize{28}{30}\selectfont\color{#1}#2}}
+%% An ornamental initial for an opening paragraph: \elinitial{T}he ...
+\newcommand{\elinitial}[1]{{\elsie\color{elgold}\LARGE #1}}
+
+\mode<all>

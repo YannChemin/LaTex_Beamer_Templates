@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the ElvenLore palette: ivory panels with
+// leaf-green edges, gold for the key step, dusk blue for the system side,
+// copper-rose dashes for the way back.
+digraph chain {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.5, pad=0.05];
+  node  [shape=box, style="rounded,filled", fillcolor="#fbf8f0", penwidth=1.3,
+         color="#4e7a5a", fontname="Cormorant Garamond SemiBold", fontsize=17,
+         fontcolor="#22403d", margin="0.2,0.08"];
+  edge  [color="#7e9c84", penwidth=1.3, arrowsize=0.7];
+
+  seed   [label=<<FONT FACE="Federant" COLOR="#4e7a5a">Seed</FONT><BR/>data, sources>];
+  grow   [label=<<FONT FACE="Federant" COLOR="#4e7a5a">Grow</FONT><BR/>scripts, model>];
+  tend   [color="#46648a", label=<<FONT FACE="Federant" COLOR="#46648a">Tend</FONT><BR/>make check>];
+  bloom  [color="#b8913f", fillcolor="#f3e9c8", label=<<FONT FACE="Federant" COLOR="#8a6a28">Bloom</FONT><BR/>decide, share>];
+
+  seed -> grow -> tend -> bloom;
+  bloom -> grow [color="#a8604a", style=dashed, constraint=false];
+}

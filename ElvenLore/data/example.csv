@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (sage), key (gold), work (dusk), alert (rose)
+item,value,group
+First grove,42,base
+Second grove,27,base
+Heart of the wood,63,key
+Still growing,38,work
+Lost to the frost,12,alert

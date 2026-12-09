@@ -1,0 +1,210 @@
+%% Lecture template -- ElvenLore look (the valley at twilight, Art Nouveau).
+%% Copy this folder, rename nothing, and replace the example slides. Every
+%% slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemeelvenlore}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\elfooterdeck}{Deck name}
+\renewcommand{\elfooterclass}{set down by lamplight, for the council}
+\renewcommand{\elkicker}{A tale of the valley}
+%% A long title can shrink: \renewcommand{\eltitlesize}{\fontsize{21}{25}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{lay}
+    State the question the deck answers, with the \hl{key word} in gold.
+    The lay holds the one message the council must keep.
+  \end{lay}
+  \vskip1mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.235\textwidth}
+    \begin{folio}{First path}
+      Leaf green: the default folio.
+    \end{folio}
+    \column{0.235\textwidth}
+    \begin{folio}[eldusk]{Second path}
+      Dusk blue: the system side, the steady way.
+    \end{folio}
+    \column{0.235\textwidth}
+    \begin{folio}[elgold]{The key}
+      Gold: what matters most, the result.
+    \end{folio}
+    \column{0.235\textwidth}
+    \begin{folio}[elrose]{Risk}
+      Copper-rose: the risk, what failed.
+    \end{folio}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Lists, Sparkles \& Colour}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \elinitial{E}{\itshape very list starts plainly.}
+    \begin{enumerate}
+      \item Enumerations are numbered in Elsie.
+      \item Bullets are leaves:
+        \begin{itemize}
+          \item sub-points take a gold bead;
+          \item \hl{gold}, \leaf{leaf}, \dusk{dusk} and \rose{rose}
+            for colour, \dimtext{grey-green} for asides.
+        \end{itemize}
+      \item \alert{Alert} text is copper-rose.
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \begin{folio}{Reckoning}
+      \elstars{Yield}{4}
+      \elstars{Effort}{2}
+      \elstars{Risk}{3}
+    \end{folio}
+    \begin{folio}[elgold]{}
+      A folio with an empty title. \hfill\bignum{63}
+    \end{folio}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Ledger}
+  \centering\small
+  \elrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    First grove       & What the first row says, in one line     & 42 & \evergreen\\
+    Second grove      & Rows alternate ivory and mist            & 27 & \blossoming\\
+    Still growing     & Column heads in spaced small capitals    & 38 & \fading\\
+    Far meadow        & Not started yet                          & 0  & \seedling\\
+    Lost to the frost & A risk, or what failed                   & 12 & \withered\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Tags: \code{\textbackslash eltag\{fill\}\{text\}},
+  \code{\textbackslash eltagline\{colour\}\{text\}}; \code{\textbackslash evergreen},
+  \code{\textbackslash blossoming}, \code{\textbackslash fading}, \code{\textbackslash seedling},
+  \code{\textbackslash withered} are ready-made.}
+\end{frame}
+
+\elsection{i}{Evidence}{what the data says, and where it grew}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+    \elfig[0.6]{build/example_bars.pdf}
+    \column{0.34\textwidth}
+    \begin{folio}[elgold]{Heart of the wood}
+      \centering\bignum{63}\par\vskip1mm
+      \raggedright trees, the largest grove. Every number on a slide traces
+      to a CSV in \code{data/}.
+    \end{folio}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\itshape\color{eldim}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \elfig[0.36]{build/chain.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{folio}[eldusk]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): leaf-green
+    edges, dusk blue for the check, gold for the decision, copper-rose
+    dashes for the way back.
+  \end{folio}
+\end{frame}
+
+\elsection{ii}{Method}{how it was grown, season by season}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Starglass}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+\begin{starglass}[bash]
+$ cp -r ElvenLore ~/talks/2026_topic
+$ cd ~/talks/2026_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{starglass}
+    \column{0.44\textwidth}
+    \begin{folio}[eldusk]{Commands}
+      A frame with a \code{starglass} box needs \code{[fragile]}; the
+      environment starts at column one.
+    \end{folio}
+    \begin{folio}{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{folio}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      elstep/.style={draw=elleaf,line width=0.7pt,fill=elcard,text=elink,
+        rounded corners=4mm,minimum height=13mm,text width=22mm,align=center,font=\small},
+      arr/.style={-{Latex[length=2mm]},elsage,line width=0.8pt}]
+    \node[elstep] (a) {{\nouveau\color{elleaf}Seed}\\[0.4mm]gather};
+    \node[elstep,right=8mm of a] (b) {{\nouveau\color{elleaf}Grow}\\[0.4mm]refine};
+    \node[elstep,right=8mm of b,draw=eldusk] (c) {{\nouveau\color{eldusk}Tend}\\[0.4mm]check};
+    \node[elstep,right=8mm of c,draw=elgold,fill=elpale!45] (d) {{\nouveau\color{elink}Bloom}\\[0.4mm]decide};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr,elrose,dashed] (d.south) .. controls +(0,-12mm) and +(0,-12mm) .. (b.south)
+      node[pos=0.5,below,font=\footnotesize\itshape,text=elrose] {back to the root};
+    \pic[scale=0.34,rotate=70] at ($(d.north east)+(-2mm,-1mm)$) {elleafpic};
+    \pic[scale=0.28,rotate=120] at ($(d.north east)+(-3mm,-1mm)$) {elleafpic=elgold};
+  \end{tikzpicture}
+  \vskip6mm
+  \raggedright\footnotesize\dimtext{The \code{elemblem}, \code{elhalo},
+  \code{elleafpic} and \code{elsparkle} pics are TikZ, so they go on any drawing:
+  \code{\textbackslash pic[scale=0.3,rotate=70] at (x,y) \{elleafpic\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{folio}{What we found}
+      One line per finding, each with its number.
+    \end{folio}
+    \column{0.31\textwidth}
+    \begin{folio}[elgold]{What we recommend}
+      The decision asked of the council.
+    \end{folio}
+    \column{0.31\textwidth}
+    \begin{folio}[elrose]{What remains open}
+      Risks, unknowns, the next check.
+    \end{folio}
+  \end{columns}
+  \begin{lay}
+    The one sentence the council should carry home.
+  \end{lay}
+\end{frame}
+
+\elclosing{Fare Well.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}
