@@ -1,6 +1,6 @@
-# Lecture template: TronLegacy (Gridline theme)
+# Lecture template: Gridline
 
-A dark, glowing light-line look in the spirit of light-cycle science-fiction
+A dark, glowing light-line look in the spirit of retro-futurist neon
 films: an almost black ground with a faint grid and a perspective floor, thin
 cyan lines with a soft glow, orange for the human side. The theme file is
 `beamerthemegridline.sty`.
@@ -16,7 +16,7 @@ plus fontTools for `make brand`).
 
 ## Start a deck
 
-1. Copy the folder: `cp -r TronLegacy ~/talks/YYYYMMDD_topic`.
+1. Copy the folder: `cp -r Gridline ~/talks/YYYYMMDD_topic`.
 2. In `presentation.tex`, set `\gridfooterdeck`, `\gridfooterclass`, the title
    block, then replace the example slides. `make check` after each change.
 3. Put each figure's numbers in `data/<name>.csv` and draw it with its own

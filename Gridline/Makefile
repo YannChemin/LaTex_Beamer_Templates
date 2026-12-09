@@ -1,4 +1,4 @@
-# Lecture template -- TronLegacy look (Gridline beamer theme).
+# Lecture template -- Gridline look (Gridline beamer theme).
 #
 #   make            data figures, diagrams, then presentation.pdf
 #   make check      no frame overflows its page, no overfull line

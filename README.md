@@ -8,7 +8,7 @@ runs past the margin.
 
 | Template | Look | Fonts |
 |---|---|---|
-| [`TronLegacy/`](TronLegacy/) | near-black ground, grid floor, cyan light-lines, orange for the human side | Orbitron, Rajdhani |
+| [`Gridline/`](Gridline/) | near-black ground, grid floor, cyan light-lines, orange for the human side | Orbitron, Rajdhani |
 | [`CyberPunk/`](CyberPunk/) | neon city: void ground, scanlines, yellow / cyan / magenta, notched cards, glitch titles; brand hooks with a placeholder brand | Orbitron, Rajdhani |
 | [`Grimdark/`](Grimdark/) | gothic power armour: gunmetal plates, gold trim, chapter blue, wax seals, parchment scroll | Cinzel, EB Garamond, Missaali |
 | [`DungeonKitchen/`](DungeonKitchen/) | field-kitchen journal: burnt paper, hand-inked lines, recipe cards, speech bubbles, chalkboard, stamps, balance chart | Alegreya, Alegreya Sans, Comic Neue |
@@ -17,7 +17,7 @@ runs past the margin.
 
 <table>
   <tr>
-    <td align="center"><img src="previews/TronLegacy_title.png" alt="TronLegacy title page" width="420"><br><b>TronLegacy</b></td>
+    <td align="center"><img src="previews/Gridline_title.png" alt="Gridline title page" width="420"><br><b>Gridline</b></td>
     <td align="center"><img src="previews/CyberPunk_title.png" alt="CyberPunk title page" width="420"><br><b>CyberPunk</b></td>
   </tr>
   <tr>
@@ -30,9 +30,9 @@ runs past the margin.
 
 Each example deck shows every slide type of its theme once.
 
-**TronLegacy**
+**Gridline**
 
-![TronLegacy, all slides](previews/TronLegacy.png)
+![Gridline, all slides](previews/Gridline.png)
 
 **CyberPunk**
 

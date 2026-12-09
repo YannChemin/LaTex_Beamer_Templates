@@ -1,5 +1,5 @@
 # Lecture template -- DungeonKitchen look (field-kitchen journal beamer theme).
-# Same layout as the TronLegacy template.
+# Same layout as the Gridline template.
 #
 #   make            data figures, diagrams, then presentation.pdf
 #   make check      no frame overflows its page, no overfull line
