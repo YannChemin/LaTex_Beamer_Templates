@@ -1,8 +1,8 @@
 # Lecture template: Gridline
 
-A dark, glowing light-line look in the spirit of retro-futurist neon
-films: an almost black ground with a faint grid and a perspective floor, thin
-cyan lines with a soft glow, orange for the human side. The theme file is
+A dark, glowing light-line look in a retro-futurist neon style: an almost
+black ground with a faint grid and a perspective floor, thin cyan lines with
+a soft glow, orange for the human side. The theme file is
 `beamerthemegridline.sty`.
 
     make            # data figures, diagrams, then presentation.pdf

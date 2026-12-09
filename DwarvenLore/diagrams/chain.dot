@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the DwarvenLore palette: slabs with gold
+// edges, jade for the main line, forge orange for work in progress, ember
+// red dashes for the way back.
+digraph chain {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.45, pad=0.05];
+  node  [shape=box, style="filled", fillcolor="#242b29", penwidth=1.3,
+         color="#d6ac52", fontname="Cabin Medium", fontsize=14,
+         fontcolor="#e4dcc8", margin="0.18,0.08"];
+  edge  [color="#d6ac52", penwidth=1.2, arrowsize=0.7];
+
+  mine   [label=<<FONT FACE="Josefin Sans Bold" COLOR="#f0cf7a">MINE</FONT><BR/>data, sources>];
+  smelt  [label=<<FONT FACE="Josefin Sans Bold" COLOR="#f0cf7a">SMELT</FONT><BR/>scripts, model>];
+  forge  [color="#e07a2e", label=<<FONT FACE="Josefin Sans Bold" COLOR="#e07a2e">FORGE</FONT><BR/>make check>];
+  seal   [fillcolor="#1f4a42", color="#3e8a78", label=<<FONT FACE="Josefin Sans Bold" COLOR="#f0cf7a">SEAL</FONT><BR/>decide, sign>];
+
+  mine -> smelt -> forge -> seal;
+  seal -> smelt [color="#c0442a", style=dashed, constraint=false];
+}

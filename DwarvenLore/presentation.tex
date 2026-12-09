@@ -1,0 +1,209 @@
+%% Lecture template -- DwarvenLore look (halls under the mountain, Art Deco).
+%% Copy this folder, rename nothing, and replace the example slides. Every
+%% slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% Titles are set in Marcellus SC (capitals only); they keep their case.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemedwarvenlore}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\dlfooterdeck}{DECK NAME}
+\renewcommand{\dlfooterclass}{written in stone, kept in the hall}
+\renewcommand{\dlkicker}{A record of the hall}
+%% A long title can shrink: \renewcommand{\dltitlesize}{\fontsize{18}{22}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{keystone}
+    State the question the deck answers, with the \hl{key word} in bright
+    gold. The keystone holds the one message the hall must keep.
+  \end{keystone}
+  \vskip1mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{tablet}{First option}
+      Gold edge: the default tablet.
+    \end{tablet}
+    \column{0.24\textwidth}
+    \begin{tablet}[dljade]{Second option}
+      Jade: the system side, the steady path.
+    \end{tablet}
+    \column{0.24\textwidth}
+    \begin{tablet}[dlforge]{In the forge}
+      Forge orange: work in progress, a warning.
+    \end{tablet}
+    \column{0.24\textwidth}
+    \begin{tablet}[dlember]{Risk}
+      Ember red: the risk, what failed.
+    \end{tablet}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Lists, Ingots \& Colour}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.5\textwidth}
+    \begin{enumerate}
+      \item Enumerations sit in gold hexagons.
+      \item Bullets are gold diamonds:
+        \begin{itemize}
+          \item sub-points take a bronze chevron;
+          \item \hl{bright gold}, \gold{gold}, \jade{jade}, \fire{forge}
+            and \ember{ember} for colour, \dimtext{ash} for asides.
+        \end{itemize}
+      \item \alert{Alert} text is forge orange.
+    \end{enumerate}
+    \column{0.44\textwidth}
+    \begin{tablet}{Assay}
+      \dlingots{Yield}{4}
+      \dlingots{Effort}{2}
+      \dlingots{Risk}{3}
+    \end{tablet}
+    \begin{tablet}[dljade]{}
+      A tablet with an empty title. \hfill\bignum{63}
+    \end{tablet}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Ledger}
+  \centering\small
+  \dlrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    First seam      & What the first row says, in one line            & 42 & \forged\\
+    Second seam     & Rows alternate stone and slab                   & 27 & \sealed\\
+    In the forge    & Column heads in spaced Deco capitals            & 38 & \tempering\\
+    Deep gallery    & Not started yet                                 & 0  & \unmined\\
+    Lost to the deep & A risk, or what failed                         & 12 & \cracked\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Tags: \code{\textbackslash dltag\{fill\}\{TEXT\}},
+  \code{\textbackslash dltagline\{colour\}\{TEXT\}}; \code{\textbackslash forged},
+  \code{\textbackslash sealed}, \code{\textbackslash tempering}, \code{\textbackslash unmined},
+  \code{\textbackslash cracked} are ready-made.}
+\end{frame}
+
+\dlsection{I}{Evidence}{what the data says, and where it was mined}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+    \dlfig[0.6]{build/example_bars.pdf}
+    \column{0.34\textwidth}
+    \begin{tablet}{Main lode}
+      \centering\bignum{63}\par\vskip1mm
+      \raggedright tonnes, the largest seam. Every number on a slide traces
+      to a CSV in \code{data/}.
+    \end{tablet}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\itshape\color{dlash}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \dlfig[0.38]{build/chain.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{tablet}[dljade]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): gold edges,
+    forge orange for the check, jade for the decision, ember dashes for the
+    way back.
+  \end{tablet}
+\end{frame}
+
+\dlsection{II}{Method}{how it was forged, step by step}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Forge}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+\begin{forge}[bash]
+$ cp -r DwarvenLore ~/talks/2026_topic
+$ cd ~/talks/2026_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{forge}
+    \column{0.44\textwidth}
+    \begin{tablet}[dlforge]{Commands}
+      A frame with a \code{forge} box needs \code{[fragile]}; the
+      environment starts at column one.
+    \end{tablet}
+    \begin{tablet}{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{tablet}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      dlstep/.style={draw=dlgold,line width=0.6pt,fill=dlslab,text=dltext,
+        chamfered rectangle,chamfered rectangle xsep=2mm,
+        minimum height=12mm,text width=21mm,align=center,font=\small},
+      arr/.style={-{Latex[length=2mm]},dlgold,line width=0.8pt}]
+    \node[dlstep] (a) {{\dllabel\scriptsize\color{dlbright}MINE}\\[0.6mm]gather};
+    \node[dlstep,right=8mm of a] (b) {{\dllabel\scriptsize\color{dlbright}SMELT}\\[0.6mm]refine};
+    \node[dlstep,right=8mm of b,draw=dlforge] (c) {{\dllabel\scriptsize\color{dlforge}FORGE}\\[0.6mm]check};
+    \node[dlstep,right=8mm of c,fill=dlmarble,draw=dljade] (d) {{\dllabel\scriptsize\color{dlbright}SEAL}\\[0.6mm]decide};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr,dlember,dashed] (d.south) -- ++(0,-6mm) -| (b.south)
+      node[pos=0.25,below,font=\footnotesize\itshape,text=dlember] {back to the anvil};
+    \pic[scale=0.32] at ($(d.north)+(0,0.5mm)$) {dlfan};
+  \end{tikzpicture}
+  \vskip6mm
+  \raggedright\footnotesize\dimtext{The \code{dlemblem} and \code{dlfan} pics are
+  TikZ, so they go on any drawing: \code{\textbackslash pic[scale=0.32] at (x,y) \{dlfan\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{tablet}{What we found}
+      One line per finding, each with its number.
+    \end{tablet}
+    \column{0.31\textwidth}
+    \begin{tablet}[dljade]{What we recommend}
+      The decision asked of the hall.
+    \end{tablet}
+    \column{0.31\textwidth}
+    \begin{tablet}[dlforge]{What remains open}
+      Risks, unknowns, the next check.
+    \end{tablet}
+  \end{columns}
+  \begin{keystone}
+    The one sentence the hall should repeat when the doors close.
+  \end{keystone}
+\end{frame}
+
+\dlclosing{The Hall Is Closed.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}

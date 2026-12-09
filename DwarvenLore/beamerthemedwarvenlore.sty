@@ -1,0 +1,367 @@
+%% beamerthemedwarvenlore -- halls under the mountain, in Art Deco.
+%%
+%% The look: dark stone and green marble, gold of the hoard, the orange of
+%% the forge; monumental symmetry and geometry, with Art Deco as the second
+%% voice (sunbursts, stepped corners, chevrons, fans, double gold lines).
+%% Carved capitals (Marcellus SC) for titles, a Deco display face (Federo)
+%% for the kicker and footer, a geometric face (Josefin Sans) for labels, a
+%% readable sans (Cabin) for the text. Every ornament (emblem, fan, stepped
+%% corners, ingots) is original TikZ geometry.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \dl.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemedwarvenlore}[2026/12/09 DwarvenLore]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{dliron}{HTML}{0F1211}    % deepest dark
+\definecolor{dlstone}{HTML}{1A1E1D}   % ground
+\definecolor{dlslab}{HTML}{242B29}    % card fill
+\definecolor{dlmarble}{HTML}{1F4A42}  % green marble
+\definecolor{dljade}{HTML}{3E8A78}    % lit marble, the system side
+\definecolor{dlgold}{HTML}{D6AC52}    % gold: structure, trim
+\definecolor{dlbright}{HTML}{F0CF7A}  % hot gold: emphasis
+\definecolor{dlbronze}{HTML}{9A6A34}  % secondary trim
+\definecolor{dlforge}{HTML}{E07A2E}   % forge fire: warnings, work in progress
+\definecolor{dlember}{HTML}{C0442A}   % embers: alerts, failures
+\definecolor{dltext}{HTML}{E4DCC8}    % body text
+\definecolor{dlash}{HTML}{8D877B}     % secondary text
+
+\setbeamercolor{normal text}{fg=dltext,bg=dlstone}
+\setbeamercolor{background canvas}{bg=dlstone}
+\setbeamercolor{frametitle}{fg=dlgold}
+\setbeamercolor{structure}{fg=dlgold}
+\setbeamercolor{alerted text}{fg=dlforge}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\dlfontpath}{fonts/}
+\setsansfont{Cabin}[
+  Path=\dlfontpath, Scale=0.98,
+  UprightFont=Cabin-Medium.otf, ItalicFont=Cabin-MediumItalic.otf,
+  BoldFont=Cabin-Bold.otf, BoldItalicFont=Cabin-BoldItalic.otf]
+\renewcommand{\familydefault}{\sfdefault}
+\newfontfamily\carved{Marcellus SC}[Path=\dlfontpath, UprightFont=MarcellusSC-Regular.ttf,
+  BoldFont=MarcellusSC-Regular.ttf, BoldFeatures={FakeBold=1.2}]
+\newfontfamily\deco{Federo}[Path=\dlfontpath, UprightFont=Federo-Regular.ttf]
+\newfontfamily\josefin{Josefin Sans}[Path=\dlfontpath,
+  UprightFont=JosefinSans-SemiBold.ttf, BoldFont=JosefinSans-Bold.ttf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\newfontfamily\dlsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\dlsym}[1]{{\dlsymfont#1}}
+\newunicodechar{→}{\dlsym{→}}
+\newunicodechar{←}{\dlsym{←}}
+\newunicodechar{↔}{\dlsym{↔}}
+\newunicodechar{✓}{\dlsym{✓}}
+\newunicodechar{✗}{\dlsym{✗}}
+\newunicodechar{⚠}{\dlsym{⚠}}
+\newunicodechar{×}{\dlsym{×}}
+\newunicodechar{≥}{\dlsym{≥}}
+\newunicodechar{≤}{\dlsym{≤}}
+\newunicodechar{◆}{\dlsym{◆}}
+
+%% Inscriptions: carved capitals spaced out; labels: Deco geometric capitals.
+%% (Spacing out the letters shrinks the word spaces in comparison, so these
+%% families widen them too.)
+\newfontfamily\inscription{Marcellus SC}[Path=\dlfontpath, UprightFont=MarcellusSC-Regular.ttf,
+  LetterSpace=8, WordSpace={1.7,1,0.25}]
+\newfontfamily\dllabel{Josefin Sans}[Path=\dlfontpath, UprightFont=JosefinSans-Bold.ttf,
+  LetterSpace=8, WordSpace={1.5,1,0.25}]
+
+%% -------------------------------------------------------------- ornaments
+\tikzset{
+  %% The emblem: an octagon, a sunburst over a stepped mountain with a gate,
+  %% a base line and three diamonds. Unit: 1 = the octagon's radius.
+  pics/dlemblem/.style={code={
+    \path[fill=dliron,fill opacity=0.85,draw=dlgold,line width=1.6pt]
+      (22.5:1) \foreach \a in {67.5,112.5,...,337.5} {-- (\a:1)} -- cycle;
+    \draw[dlbronze,line width=0.5pt]
+      (22.5:0.88) \foreach \a in {67.5,112.5,...,337.5} {-- (\a:0.88)} -- cycle;
+    \begin{scope}
+      \clip (22.5:0.86) \foreach \a in {67.5,112.5,...,337.5} {-- (\a:0.86)} -- cycle;
+      \foreach \a [count=\k] in {15,25,...,165} {
+        \pgfmathsetmacro{\dllw}{mod(\k,2)==1 ? 0.7 : 0.35}
+        \draw[dlgold,line width=\dllw pt] (0,0.3) -- ++(\a:1.2);}
+    \end{scope}
+    \path[fill=dlmarble,draw=dlgold,line width=0.8pt,line join=miter]
+      (-0.66,-0.42) -- (-0.66,-0.28) -- (-0.53,-0.28) -- (-0.53,-0.14) -- (-0.40,-0.14)
+      -- (-0.40,0.00) -- (-0.27,0.00) -- (-0.27,0.14) -- (-0.14,0.14) -- (-0.14,0.28)
+      -- (0.14,0.28) -- (0.14,0.14) -- (0.27,0.14) -- (0.27,0.00) -- (0.40,0.00)
+      -- (0.40,-0.14) -- (0.53,-0.14) -- (0.53,-0.28) -- (0.66,-0.28) -- (0.66,-0.42) -- cycle;
+    \path[fill=dlforge!70!dlbright,draw=dlgold,line width=0.6pt]
+      (-0.1,-0.42) -- (-0.1,-0.2) -- (0,-0.1) -- (0.1,-0.2) -- (0.1,-0.42) -- cycle;
+    \draw[dlgold,line width=1pt] (-0.74,-0.5) -- (0.74,-0.5);
+    \foreach \x in {-0.22,0,0.22}
+      \fill[dlgold] (\x,-0.64) +(0,0.07) -- +(0.07,0) -- +(0,-0.07) -- +(-0.07,0) -- cycle;
+  }},
+  %% A Deco fan: half a sunburst standing on the origin. Unit: radius 1.
+  pics/dlfan/.style={code={
+    \foreach \a [count=\k] in {0,15,...,180} {
+      \pgfmathsetmacro{\dlr}{mod(\k,2)==1 ? 1 : 0.72}
+      \draw[dlgold,line width=0.5pt] (0,0) -- (\a:\dlr);}
+    \draw[dlgold,line width=0.7pt] (1,0) arc (0:180:1);
+    \draw[dlbronze,line width=0.4pt] (0.45,0) arc (0:180:0.45);
+    \fill[dlbright] (0,0) circle (0.13);
+  }},
+}
+\newcommand{\dlemblem}[1][0.5]{\tikz[baseline=-0.5ex]\pic[scale=#1]{dlemblem};}
+\newcommand{\dlfan}[1][0.4]{\tikz[baseline=0pt]\pic[scale=#1]{dlfan};}
+
+%% The Deco rule: centred, a diamond flanked by two small ones, double gold
+%% lines out to both sides, stepped ends.
+\newcommand{\dlrule}[1][0.56\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (-0.5,-1.4mm) rectangle (0.5,1.4mm);
+    \foreach \s in {1,-1} {
+      \draw[dlgold,line width=0.6pt] (\s*0.035,0.35mm) -- (\s*0.5,0.35mm) -- ++(0,-1mm);
+      \draw[dlbronze,line width=0.35pt] (\s*0.035,-0.45mm) -- (\s*0.42,-0.45mm);
+      \fill[dlgold] (\s*0.024,0) +(0,0.7mm) -- +(0.7mm,0) -- +(0,-0.7mm) -- +(-0.7mm,0) -- cycle;}
+    \fill[dlbright] (0,0) +(0,1.35mm) -- +(1.35mm,0) -- +(0,-1.35mm) -- +(-1.35mm,0) -- cycle;
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\dlmargin}
+\setlength{\dlmargin}{12mm}
+\setbeamersize{text margin left=\dlmargin, text margin right=\dlmargin}
+\setbeamertemplate{itemize item}{\raisebox{0.25ex}{\tikz\path[fill=dlgold,draw=dlbronze,line width=0.3pt]
+  (0,0.9mm) -- (0.9mm,0) -- (0,-0.9mm) -- (-0.9mm,0) -- cycle;}}
+\setbeamertemplate{itemize subitem}{\textcolor{dlbronze}{\josefin\bfseries›}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{dlash}{\textendash}}
+\setbeamertemplate{enumerate item}{%
+  \tikz[baseline=(n.base)]\node[regular polygon,regular polygon sides=6,draw=dlgold,line width=0.5pt,
+    inner sep=0.2pt,minimum size=4.6mm,font=\josefin\bfseries\scriptsize,text=dlgold] (n) {\insertenumlabel};}
+\setbeamertemplate{enumerate subitem}{\textcolor{dlbronze}{\josefin\bfseries\scriptsize\alph{enumii}.}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=dlash}
+\setlength{\leftmargini}{1.5em}
+
+\newcommand{\dlground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\dlground}}
+%% Stepped Deco corners on every slide.
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \foreach \sx/\sy/\ox/\oy in {1/1/0/0, -1/1/\paperwidth/0, 1/-1/0/\paperheight, -1/-1/\paperwidth/\paperheight} {
+      \begin{scope}[shift={(\ox,\oy)},xscale=\sx,yscale=\sy]
+        \draw[dlgold,line width=0.6pt] (4mm,15mm) -- (4mm,4mm) -- (15mm,4mm);
+        \draw[dlbronze,line width=0.4pt] (6mm,11mm) -- (6mm,8mm) -- (8mm,8mm) -- (8mm,6mm) -- (11mm,6mm);
+        \fill[dlgold] (4mm,4mm) +(0,0.8mm) -- +(0.8mm,0) -- +(0,-0.8mm) -- +(-0.8mm,0) -- cycle;
+      \end{scope}}
+  \end{tikzpicture}}
+
+%% Frame titles are centred, in carved capitals, over the Deco rule.
+\setbeamertemplate{frametitle}{%
+  \vskip3.2mm%
+  \centering
+  \parbox{\dimexpr\paperwidth-2\dlmargin\relax}{\centering
+    \inscription\Large\color{dlgold}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\normalfont\itshape\small\color{dlash}\insertframesubtitle\par}\fi}%
+  \par\vskip1.2mm\dlrule\par
+  \vskip0.6mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% A gold line with the progress in bright gold and a diamond; deck name and
+%% section on the left, a note in the middle, the page in a hexagon badge.
+\newcommand{\dlfooterclass}{written in stone, kept in the hall}
+\newcommand{\dlfooterdeck}{DECK NAME}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\dlprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\dlmargin+6mm,8.4mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\dlmargin-6mm,8.4mm)$);
+    \draw[dlbronze!70,line width=0.4pt] (bl) -- (br);
+    \draw[dlgold,line width=1pt] (bl) -- ($(bl)!\dlprog!(br)$);
+    \fill[dlbright] ($(bl)!\dlprog!(br)$) +(0,1.1mm) -- +(1.1mm,0) -- +(0,-1.1mm) -- +(-1.1mm,0) -- cycle;
+    \node[anchor=west,inner sep=0pt,font=\scriptsize] at ($(current page.south west)+(\dlmargin+6mm,4.4mm)$)
+      {{\deco\textcolor{dlgold}{\dlfooterdeck}}\textcolor{dlbronze}{\ \dlsym{◆}\ }%
+       \textcolor{dlash}{\itshape\insertsectionhead}};
+    \node[inner sep=0pt,font=\tiny] at ($(current page.south)+(0,4.4mm)$)
+      {\josefin\addfontfeatures{LetterSpace=10}\textcolor{dlash}{\MakeUppercase{\dlfooterclass}}};
+    \node[anchor=east,chamfered rectangle,chamfered rectangle xsep=1.6mm,draw=dlgold,line width=0.5pt,
+      fill=dliron,inner xsep=1.6mm,inner ysep=0.6mm,font=\scriptsize]
+      at ($(current page.south east)+(-\dlmargin-6mm,4.4mm)$)
+      {{\carved\textcolor{dlbright}{\insertframenumber}}\textcolor{dlash}{\,/\,\inserttotalframenumber}};
+  \end{tikzpicture}%
+  \vskip12mm}
+
+%% ------------------------------------------------------------- plaques
+%% \dlplaque{width}{at}{content}: centred content on a dark plaque with
+%% stepped corners and a gold double edge (title and closing slides). The
+%% content is set twice: once invisible to size the plaque, then on top.
+%% (A \parbox, not a TikZ text width: inside the latter the word spaces of
+%% the spaced capitals collapse.)
+\newcommand{\dlplaque}[3]{%
+  \node[opacity=0,inner sep=4.5mm] (dlp) at (#2) {\parbox{#1}{\centering #3}};
+  \path[fill=dliron,fill opacity=0.84,draw=dlgold,line width=0.7pt] \dlnotchpath{dlp}{2.4mm}{0mm};
+  \draw[dlbronze,line width=0.35pt] \dlnotchpath{dlp}{2.4mm}{1mm};
+  \node[inner sep=4.5mm] at (#2) {\parbox{#1}{\centering #3}};}
+
+%% ------------------------------------------------------------- title slide
+%% \dlkicker is the Deco line above the title; a longer title can renew
+%% \dltitlesize. The emblem sits where the hall's lines meet.
+\newcommand{\dlkicker}{A record of the hall}
+\newcommand{\dltitlesize}{\fontsize{22}{27}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \pic[scale=0.95] at ($(current page.north)+(0,-0.40\paperheight)$) {dlemblem};
+    \dlplaque{0.62\paperwidth}{$(current page.south)+(0,0.235\paperheight)$}
+      {{\deco\small\addfontfeatures{LetterSpace=14}\color{dlgold}\MakeUppercase{\dlkicker}\par}\vskip1.4mm
+       {\inscription\dltitlesize\selectfont\color{dlbright}\inserttitle\par}\vskip1.4mm
+       {\itshape\normalsize\color{dltext}\insertsubtitle\par}\vskip1.6mm
+       \dlrule[0.44\paperwidth]\par\vskip1.4mm
+       {\footnotesize\color{dltext}\insertauthor\ \textcolor{dlbronze}{\dlsym{◆}}\ \color{dlash}\itshape\insertinstitute
+        \ \textcolor{dlbronze}{\dlsym{◆}}\ {\upshape\deco\color{dlgold}\insertdate}\par}}
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \dlsection{II}{Evidence}{what the data says}: centred, on green marble.
+\newcommand{\dlsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\dlground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=1.1] at ($(current page.north)+(0,-24mm)$) {dlemblem};
+    \node[inner sep=0pt] at ($(current page.center)+(0,-14mm)$)
+      {\parbox{0.8\paperwidth}{\centering
+       {\inscription\fontsize{30}{30}\selectfont\color{dlgold}#1\par}\vskip2.4mm
+       \dlrule[0.5\paperwidth]\par\vskip2.4mm
+       {\inscription\fontsize{20}{24}\selectfont\color{dlbright}#2\par}\vskip1.8mm
+       {\itshape\normalsize\color{dltext}#3\par}}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \dlclosing{The Hall Is Closed.}{questions, contact}
+\newcommand{\dlclosing}[2]{%
+  {\renewcommand{\dlground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=0.95] at ($(current page.north)+(0,-0.40\paperheight)$) {dlemblem};
+    \dlplaque{0.6\paperwidth}{$(current page.south)+(0,0.21\paperheight)$}
+      {{\inscription\fontsize{20}{25}\selectfont\color{dlbright}#1\par}\vskip1.6mm
+       \dlrule[0.36\paperwidth]\par\vskip1.6mm
+       {\itshape\color{dltext}\normalsize #2\par}}
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ------------------------------------------------------------------ tablets
+%% \begin{tablet}[accent]{Title} ... \end{tablet}: a slab with stepped
+%% (notched) Deco corners, a double edge (accent outside, bronze inside) and
+%% a centred title in spaced capitals between two short lines. Accents:
+%% dlgold (default), dljade, dlforge, dlember, dlash. An empty title is
+%% allowed.
+\newlength{\dlnotch}
+\setlength{\dlnotch}{1.6mm}
+\def\dlnotchpath#1#2#3{% box name, notch, inset
+  ([xshift=#2+#3,yshift=#3]#1.south west) -- ([xshift=-#2-#3,yshift=#3]#1.south east)
+  -- ([xshift=-#2-#3,yshift=#2+#3]#1.south east) -- ([xshift=-#3,yshift=#2+#3]#1.south east)
+  -- ([xshift=-#3,yshift=-#2-#3]#1.north east) -- ([xshift=-#2-#3,yshift=-#2-#3]#1.north east)
+  -- ([xshift=-#2-#3,yshift=-#3]#1.north east) -- ([xshift=#2+#3,yshift=-#3]#1.north west)
+  -- ([xshift=#2+#3,yshift=-#2-#3]#1.north west) -- ([xshift=#3,yshift=-#2-#3]#1.north west)
+  -- ([xshift=#3,yshift=#2+#3]#1.south west) -- ([xshift=#2+#3,yshift=#2+#3]#1.south west) -- cycle}
+\newcommand{\dlflank}[2]{{\centering\color{#1}%
+  \rule[0.55ex]{2.6mm}{0.5pt}\hspace{1.2mm}{\dllabel\fontsize{6.4}{7.5}\selectfont\MakeUppercase{#2}}\hspace{1.2mm}\rule[0.55ex]{2.6mm}{0.5pt}\par}}
+\newtcolorbox{tablet}[2][dlgold]{enhanced, boxrule=0pt, arc=0pt,
+  left=3mm, right=3mm, top=2.2mm, bottom=2.2mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{dltext}, before skip=1.2mm, after skip=1.2mm,
+  frame code={\path[fill=dlslab,fill opacity=0.93,draw=#1,line width=0.6pt]
+      \dlnotchpath{frame}{\dlnotch}{0mm};
+    \draw[dlbronze!80,line width=0.3pt] \dlnotchpath{frame}{\dlnotch}{0.9mm};},
+  interior code={},
+  before upper={\if\relax\detokenize{#2}\relax\else\dlflank{#1}{#2}\vskip1.2mm\fi}}
+
+%% \begin{keystone} the one message \end{keystone}: centred, between heavy
+%% gold rules, a Deco fan standing on the top rule.
+\newtcolorbox{keystone}{enhanced, boxrule=0pt, arc=0pt, frame hidden,
+  colback=dliron, opacityback=0.8, left=6mm, right=6mm, top=3.4mm, bottom=2.6mm, boxsep=0pt,
+  fontupper=\centering\large\color{dltext}, before skip=6mm, after skip=2mm,
+  overlay={%
+    \draw[dlgold,line width=1.4pt] (frame.north west) -- (frame.north east);
+    \draw[dlbronze,line width=0.4pt] ([yshift=-1mm]frame.north west) -- ([yshift=-1mm]frame.north east);
+    \draw[dlgold,line width=1.4pt] (frame.south west) -- (frame.south east);
+    \draw[dlbronze,line width=0.4pt] ([yshift=1mm]frame.south west) -- ([yshift=1mm]frame.south east);
+    \fill[dliron] ([yshift=0.75mm]frame.north) ++(-5.4mm,0) rectangle ++(10.8mm,4.6mm);
+    \pic[scale=0.48] at ([yshift=0.75mm]frame.north) {dlfan};}}
+
+%% ------------------------------------------------------------------- forge
+%% \begin{forge}[label] commands \end{forge}: iron box lit from the top by
+%% the forge. The body is verbatim (a listing): the frame needs [fragile].
+\newtcblisting{forge}[1][]{enhanced, listing only, arc=0pt, boxrule=0.5pt,
+  colback=dliron, opacityback=0.92, colframe=dlbronze,
+  listing options={basicstyle=\ttfamily\footnotesize\color{dlbright!80!dlforge},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  left=2.6mm, right=2mm, top=5.2mm, bottom=1.8mm, boxsep=0pt,
+  before skip=1.2mm, after skip=1.2mm,
+  overlay={%
+    \shade[top color=dlforge!70!black,bottom color=dliron] ([xshift=0.3mm,yshift=-0.3mm]frame.north west)
+      rectangle ([xshift=-0.3mm,yshift=-3.8mm]frame.north east);
+    \node[anchor=west,font=\dllabel\fontsize{5.5}{6}\selectfont,text=dlbright]
+      at ([xshift=2.4mm,yshift=-2mm]frame.north west) {FORGE};
+    \node[anchor=east,font=\tiny\ttfamily,text=dltext!80]
+      at ([xshift=-2mm,yshift=-2mm]frame.north east) {#1};}}
+
+%% --------------------------------------------------------------------- tags
+%% \dltag[text colour]{fill}{TEXT}: an elongated hexagon. \dltagline{colour}{TEXT}
+%% is outlined. Presets: \forged (done), \tempering (in progress),
+%% \unmined (not started), \cracked (failed), \sealed (approved).
+\tikzset{dltagshape/.style={chamfered rectangle, chamfered rectangle xsep=1.4pt,
+  inner xsep=3pt, inner ysep=1.4pt, font=\dllabel\fontsize{5}{6}\selectfont}}
+\newcommand{\dltag}[3][dliron]{%
+  \tikz[baseline=(c.base)]\node[dltagshape,fill=#2,text=#1] (c) {\strut #3};}
+\newcommand{\dltagline}[2]{%
+  \tikz[baseline=(c.base)]\node[dltagshape,draw=#1,line width=0.45pt,text=#1] (c) {\strut #2};}
+\newcommand{\forged}{\dltag{dlgold}{FORGED}}
+\newcommand{\tempering}{\dltag{dlforge}{TEMPERING}}
+\newcommand{\unmined}{\dltagline{dlash}{UNMINED}}
+\newcommand{\cracked}{\dltag[dltext]{dlember}{CRACKED}}
+\newcommand{\sealed}{\dltag[dltext]{dljade!80!black}{SEALED}}
+
+%% ----------------------------------------------------------------- ingots
+%% \dlingots{label}{n}: a rating out of five as gold ingots (\dlingots[3]
+%% for another scale).
+\newcommand{\dlingots}[3][5]{\par\noindent\hbox to \linewidth{#2\hfill
+  \tikz[baseline=-0.7ex]{\foreach \i in {1,...,#1} {
+    \ifnum\i>#3\relax
+      \draw[dlbronze,line width=0.4pt] (\i*4.4mm-1.8mm,-1mm) -- (\i*4.4mm+1.8mm,-1mm)
+        -- (\i*4.4mm+1.2mm,0.9mm) -- (\i*4.4mm-1.2mm,0.9mm) -- cycle;
+    \else
+      \path[fill=dlgold,draw=dlbright,line width=0.4pt] (\i*4.4mm-1.8mm,-1mm) -- (\i*4.4mm+1.8mm,-1mm)
+        -- (\i*4.4mm+1.2mm,0.9mm) -- (\i*4.4mm-1.2mm,0.9mm) -- cycle;
+    \fi}}}\par}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{dlbronze}
+\newcommand{\colhead}[1]{\leavevmode{\dllabel\fontsize{6}{7.5}\selectfont\color{dlgold}\MakeUppercase{#1}}}
+\newcommand{\colheadc}[2]{\leavevmode{\dllabel\fontsize{6}{7.5}\selectfont\color{#1}\MakeUppercase{#2}}}
+\newcommand{\dlrows}{\rowcolors{2}{dlstone}{dlslab}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{dlbright!80!dltext}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\dlfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{dlash}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{dlbright}{#1}}}
+\newcommand{\gold}[1]{\NoCaseChange{\textcolor{dlgold}{#1}}}
+\newcommand{\jade}[1]{\NoCaseChange{\textcolor{dljade}{#1}}}
+\newcommand{\fire}[1]{\NoCaseChange{\textcolor{dlforge}{#1}}}
+\newcommand{\ember}[1]{\NoCaseChange{\textcolor{dlember}{#1}}}
+\newcommand{\bignum}[2][dlbright]{{\carved\fontsize{26}{28}\selectfont\color{#1}#2}}
+
+\mode<all>

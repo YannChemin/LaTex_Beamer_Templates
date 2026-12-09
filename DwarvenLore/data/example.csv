@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (jade), key (gold), work (forge), alert (ember)
+item,value,group
+First seam,42,base
+Second seam,27,base
+Main lode,63,key
+In the forge,38,work
+Lost to the deep,12,alert

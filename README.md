@@ -1,6 +1,6 @@
 # LaTeX Beamer templates (16:9)
 
-Four themed slide-deck templates. Each folder is self-contained: copy it,
+Five themed slide-deck templates. Each folder is self-contained: copy it,
 run `make`, then replace the example slides. Each one builds a
 `presentation.pdf` that shows every slide type of its theme once, and each
 has a `make check` gate that fails if a frame overflows its page or a line
@@ -11,6 +11,7 @@ runs past the margin.
 | [`Gridline/`](Gridline/) | near-black ground, grid floor, cyan light-lines, orange for the human side | Orbitron, Rajdhani |
 | [`CyberPunk/`](CyberPunk/) | neon city: void ground, scanlines, yellow / cyan / magenta, notched cards, glitch titles; brand hooks with a placeholder brand | Orbitron, Rajdhani |
 | [`Grimdark/`](Grimdark/) | gothic power armour: gunmetal plates, gold trim, chapter blue, wax seals, parchment scroll | Cinzel, EB Garamond, Missaali |
+| [`DwarvenLore/`](DwarvenLore/) | halls under the mountain with Art Deco: stone and green marble, gold and forge fire, centred carved titles, sunbursts, stepped corners | Marcellus SC, Federo, Josefin Sans, Cabin |
 | [`DungeonKitchen/`](DungeonKitchen/) | field-kitchen journal: burnt paper, hand-inked lines, recipe cards, speech bubbles, chalkboard, stamps, balance chart | Alegreya, Alegreya Sans, Comic Neue |
 
 ## Title pages
@@ -23,6 +24,10 @@ runs past the margin.
   <tr>
     <td align="center"><img src="previews/Grimdark_title.png" alt="Grimdark title page" width="420"><br><b>Grimdark</b></td>
     <td align="center"><img src="previews/DungeonKitchen_title.png" alt="DungeonKitchen title page" width="420"><br><b>DungeonKitchen</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/DwarvenLore_title.png" alt="DwarvenLore title page" width="420"><br><b>DwarvenLore</b></td>
+    <td></td>
   </tr>
 </table>
 
@@ -45,6 +50,10 @@ Each example deck shows every slide type of its theme once.
 **DungeonKitchen**
 
 ![DungeonKitchen, all slides](previews/DungeonKitchen.png)
+
+**DwarvenLore**
+
+![DwarvenLore, all slides](previews/DwarvenLore.png)
 
 ## Use
 
