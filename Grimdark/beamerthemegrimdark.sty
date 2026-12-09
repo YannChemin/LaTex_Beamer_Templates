@@ -1,0 +1,360 @@
+%% beamerthemegrimdark -- a gothic power-armour deck theme.
+%%
+%% The look: brushed gunmetal plates with rivets, gold trim and chapter blue,
+%% Roman capitals (Cinzel) for titles, a book face (EB Garamond) for the text
+%% and a blackletter (Missaali) for the title kicker and initials. Cards are
+%% armour plates with chamfered corners; a wax seal with parchment ribbons can
+%% hang from any plate; key messages go on a parchment scroll; commands go in
+%% a green phosphor "cogitator" box. Every ornament is drawn in TikZ, so it
+%% scales and takes the theme colours.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \gd.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemegrimdark}[2026/12/09 Grimdark]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric,shapes.misc,shadows}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{gdvoid}{HTML}{0B0D10}    % ground
+\definecolor{gdplate}{HTML}{1A1E24}   % card fill
+\definecolor{gdsteel}{HTML}{3A4049}   % seams, dim rules
+\definecolor{gdgold}{HTML}{C9A33A}    % trim, structure
+\definecolor{gdbright}{HTML}{EBCB73}  % hot gold, emphasis
+\definecolor{gdbronze}{HTML}{8A6A2C}  % secondary trim
+\definecolor{gdblue}{HTML}{22448F}    % chapter colour
+\definecolor{gdnavy}{HTML}{0F1C3A}    % deep chapter colour
+\definecolor{gdred}{HTML}{B3221E}     % alerts, failures
+\definecolor{gdwax}{HTML}{8E1414}     % seals
+\definecolor{gdbone}{HTML}{E6DCC3}    % body text
+\definecolor{gdparch}{HTML}{DCCBA0}   % parchment
+\definecolor{gdink}{HTML}{2B1D10}     % ink on parchment
+\definecolor{gddim}{HTML}{948D7C}     % secondary text
+\definecolor{gdgreen}{HTML}{74D86E}   % cogitator phosphor, passed
+\definecolor{gdamber}{HTML}{E3A436}   % warnings
+
+\setbeamercolor{normal text}{fg=gdbone,bg=gdvoid}
+\setbeamercolor{background canvas}{bg=gdvoid}
+\setbeamercolor{frametitle}{fg=gdgold}
+\setbeamercolor{structure}{fg=gdgold}
+\setbeamercolor{alerted text}{fg=gdred!80!gdbone}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\gdfontpath}{fonts/}
+\setmainfont{EB Garamond}[
+  Path=\gdfontpath, Scale=1.08, Numbers=Lining,
+  UprightFont=EBGaramond-Medium.otf, ItalicFont=EBGaramond-MediumItalic.otf,
+  BoldFont=EBGaramond-Bold.otf, BoldItalicFont=EBGaramond-BoldItalic.otf]
+\setsansfont{EB Garamond}[
+  Path=\gdfontpath, Scale=1.08, Numbers=Lining,
+  UprightFont=EBGaramond-Medium.otf, ItalicFont=EBGaramond-MediumItalic.otf,
+  BoldFont=EBGaramond-Bold.otf, BoldItalicFont=EBGaramond-BoldItalic.otf]
+\renewcommand{\familydefault}{\rmdefault}
+\usefonttheme{serif}
+\newfontfamily\cinzel{Cinzel}[
+  Path=\gdfontpath, UprightFont=Cinzel-Bold.ttf, BoldFont=Cinzel-Black.ttf]
+\newfontfamily\gothic{Missaali}[Path=\gdfontpath, UprightFont=Missaali-Regular.otf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\newfontfamily\gdsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\gdsym}[1]{{\gdsymfont#1}}
+\newunicodechar{→}{\gdsym{→}}
+\newunicodechar{←}{\gdsym{←}}
+\newunicodechar{↔}{\gdsym{↔}}
+\newunicodechar{✓}{\gdsym{✓}}
+\newunicodechar{✗}{\gdsym{✗}}
+\newunicodechar{⚠}{\gdsym{⚠}}
+\newunicodechar{×}{\gdsym{×}}
+\newunicodechar{≥}{\gdsym{≥}}
+\newunicodechar{≤}{\gdsym{≤}}
+\newunicodechar{✠}{\gdsym{✠}}
+
+%% Cinzel has capitals only (its lower case are small capitals), so titles
+%% keep their case. \display spaces the capitals like an inscription.
+\newcommand{\display}{\cinzel\addfontfeatures{LetterSpace=6}}
+\newcommand{\displayblack}{\cinzel\bfseries\addfontfeatures{LetterSpace=4}}
+
+%% -------------------------------------------------------------- ornaments
+%% A lozenge, the basic mark of the theme (bullets, rule ends, footer).
+\newcommand{\gdlozenge}[2][gdgold]{%
+  \tikz[baseline=-0.6ex]\fill[#1] (0,#2) -- (#2,0) -- (0,-#2) -- (-#2,0) -- cycle;}
+
+\tikzset{
+  %% The emblem: a heater shield in chapter blue with a gold rim, a sword
+  %% point down and a laurel on each side. Unit: 1 = half the shield width.
+  pics/gdemblem/.style={code={
+    \foreach \s in {1,-1} {\begin{scope}[xscale=\s]
+      \draw[gdbronze,line width=0.8pt] (-98:1.5) arc (-98:14:1.5);
+      \foreach \a in {-90,-70,-50,-30,-10,10} {
+        \fill[gdgold!90!gdbronze,shift={(\a:1.5)},rotate=\a+40] (0.17,0) ellipse (0.19 and 0.075);
+        \fill[gdgold!70!gdbronze,shift={(\a+9:1.5)},rotate=\a+145] (0.15,0) ellipse (0.17 and 0.065);}
+    \end{scope}}
+    \path[top color=gdblue!90!white,bottom color=gdnavy,draw=gdgold,line width=2.2pt]
+      (-1,1) -- (1,1) -- (1,0) .. controls (1,-0.8) and (0.35,-1.25) .. (0,-1.5)
+      .. controls (-0.35,-1.25) and (-1,-0.8) .. (-1,0) -- cycle;
+    \draw[gdbright,line width=0.4pt]
+      (-0.86,0.86) -- (0.86,0.86) -- (0.86,0) .. controls (0.86,-0.7) and (0.3,-1.08) .. (0,-1.31)
+      .. controls (-0.3,-1.08) and (-0.86,-0.7) .. (-0.86,0) -- cycle;
+    \fill[gdbone] (-0.07,0.42) -- (0.07,0.42) -- (0.07,-0.95) -- (0,-1.12) -- (-0.07,-0.95) -- cycle;
+    \draw[gdsteel,line width=0.3pt] (0,0.42) -- (0,-1.0);
+    \fill[gdgold] (-0.42,0.42) rectangle (0.42,0.55);
+    \fill[gdbronze] (-0.05,0.55) rectangle (0.05,0.8);
+    \fill[gdgold] (0,0.88) circle (0.09);
+  }},
+  %% The seal: two parchment ribbons under a disc of red wax.
+  pics/gdseal/.style={code={
+    \foreach \ang/\len in {-9/1.5,7/1.25} {
+      \begin{scope}[rotate=\ang]
+        \fill[gdparch,drop shadow={opacity=0.5,shadow xshift=0.4mm,shadow yshift=-0.4mm}]
+          (-0.17,0) -- (0.17,0) -- (0.17,-\len) -- (0,-\len+0.14) -- (-0.17,-\len) -- cycle;
+        \foreach \y in {0.55,0.7,0.85}
+          \draw[gdink!55,line width=0.35pt] (-0.11,-\y) -- (0.1,-\y);
+      \end{scope}}
+    \fill[gdwax!70!black] plot[smooth cycle,samples=14,domain=0:337.5]
+      (\x:{0.56+0.05*sin(5*\x)+0.03*cos(3*\x)});
+    \shade[inner color=gdwax!80!gdred,outer color=gdwax!85!black] plot[smooth cycle,samples=14,domain=0:337.5]
+      (\x:{0.52+0.05*sin(5*\x)+0.03*cos(3*\x)});
+    \draw[gdwax!50!black,line width=0.7pt] (0,0) circle (0.34);
+    \fill[gdwax!55!black] (0,0.2) -- (0.13,0) -- (0,-0.2) -- (-0.13,0) -- cycle;
+    \fill[gdred!60!white,opacity=0.35] (-0.2,0.25) circle (0.07);
+  }},
+}
+
+%% The title rule: a gold double line with a lozenge at each end, fading out
+%% to the right over the plate.
+\newcommand{\gdrule}[1][\dimexpr\paperwidth-2\gdmargin\relax]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (0,-1.2mm) rectangle (1,1.4mm);
+    \shade[left color=gdgold,right color=gdvoid] (0,0) rectangle (1,0.35mm);
+    \shade[left color=gdbronze,right color=gdvoid] (0,-0.9mm) rectangle (0.7,-0.75mm);
+    \fill[gdbright] (0,0.175mm) +(0,1.2mm) -- +(1.2mm,0) -- +(0,-1.2mm) -- +(-1.2mm,0) -- cycle;
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\gdmargin}
+\setlength{\gdmargin}{10mm}
+\setbeamersize{text margin left=\gdmargin, text margin right=\gdmargin}
+\setbeamertemplate{itemize item}{\gdlozenge{0.75mm}}
+\setbeamertemplate{itemize subitem}{\gdlozenge[gdbronze]{0.55mm}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{gddim}{\textendash}}
+%% Enumerations count in Roman numerals.
+\setbeamertemplate{enumerate item}{\textcolor{gdgold}{\cinzel\footnotesize\Roman{enumi}.}}
+\setbeamertemplate{enumerate subitem}{\textcolor{gdbronze}{\cinzel\scriptsize\roman{enumii}.}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=gddim}
+\setlength{\leftmargini}{1.4em}
+
+\newcommand{\gdground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\gdground}}
+
+\setbeamertemplate{frametitle}{%
+  \vskip2.6mm%
+  \parbox{\dimexpr\paperwidth-2\gdmargin\relax}{%
+    \raggedright\display\large\color{gdgold}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\normalfont\itshape\small\color{gddim}\insertframesubtitle\par}\fi}%
+  \par\vskip0.9mm\gdrule\par
+  \vskip0.4mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% Gold hairline with the progress in bright gold and a lozenge at the front;
+%% deck name and section on the left, classification in the middle, page on
+%% the right.
+\newcommand{\gdfooterclass}{FOR THE BRIEFING ROOM ONLY}
+\newcommand{\gdfooterdeck}{DECK NAME}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\gdprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\gdmargin,7.2mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\gdmargin,7.2mm)$);
+    \draw[gdsteel,line width=0.4pt] (bl) -- (br);
+    \draw[gdgold,line width=0.8pt] (bl) -- ($(bl)!\gdprog!(br)$);
+    \fill[gdbright] ($(bl)!\gdprog!(br)$) +(0,1mm) -- +(1mm,0) -- +(0,-1mm) -- +(-1mm,0) -- cycle;
+    \node[anchor=west,inner sep=0pt,font=\tiny] at ($(current page.south west)+(\gdmargin,3.4mm)$)
+      {{\display\textcolor{gdgold}{\gdfooterdeck}}\textcolor{gdbronze}{\,\gdsym{✠}\,}%
+       \textcolor{gddim}{\itshape\insertsectionhead}};
+    \node[inner sep=0pt,font=\tiny] at ($(current page.south)+(0,3.4mm)$)
+      {\display\textcolor{gdred!75!gdbone}{\gdfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\tiny] at ($(current page.south east)+(-\gdmargin,3.4mm)$)
+      {{\cinzel\textcolor{gdgold}{\insertframenumber}\textcolor{gddim}{\,/\,\inserttotalframenumber}}};
+  \end{tikzpicture}%
+  \vskip10mm}
+
+%% ------------------------------------------------------------- title slide
+%% \gdkicker is the blackletter line above the title; a longer title can
+%% renew \gdtitlesize.
+\newcommand{\gdkicker}{Briefing}
+\newcommand{\gdtitlesize}{\fontsize{24}{29}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \pic[scale=0.95] at ($(current page.north east)+(-33.1mm,-34mm)$) {gdemblem};
+    \node[anchor=west,inner sep=0pt] at ($(current page.west)+(\gdmargin,24mm)$)
+      {\parbox{0.6\paperwidth}{\raggedright
+        {\gothic\Large\color{gdgold}\gdkicker\par}\vskip2mm
+        {\displayblack\gdtitlesize\selectfont\color{gdbone}\inserttitle\par}
+        \vskip3mm{\itshape\large\color{gdgold}\insertsubtitle\par}}};
+    \node[anchor=north west,inner sep=0pt] at ($(current page.west)+(\gdmargin,6mm)$)
+      {\gdrule[0.42\paperwidth]};
+    \node[anchor=north west,inner sep=0pt,align=left] at ($(current page.west)+(\gdmargin,1.5mm)$)
+      {\color{gdbone}\normalsize\insertauthor\\[0.6mm]\color{gddim}\footnotesize\itshape\insertinstitute\\[1mm]
+       {\display\scriptsize\color{gdgold}\insertdate}};
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \gdsection{II}{Evidence}{what the data says}: a large Roman numeral,
+%% the emblem on the left over the blue glow.
+\newcommand{\gdsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\gdground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=1.35] at ($(current page.west)+(43mm,2mm)$) {gdemblem};
+    \node[anchor=south west,inner sep=0pt,text=gdgold]
+      at ($(current page.south west)+(78mm,44mm)$)
+      {\displayblack\fontsize{60}{60}\selectfont #1};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.south west)+(78mm,41mm)$)
+      {\parbox{0.5\paperwidth}{\raggedright
+        {\displayblack\fontsize{20}{25}\selectfont\color{gdbone}#2\par}\vskip1.6mm
+        \gdrule[0.4\paperwidth]\par\vskip1.6mm
+        {\itshape\color{gdgold}\normalsize #3\par}}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \gdclosing{The briefing is ended.}{questions, contact}
+\newcommand{\gdclosing}[2]{%
+  {\renewcommand{\gdground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=1.05] at ($(current page.north)+(0,-26mm)$) {gdemblem};
+    \node[inner sep=0pt,align=center,text width=0.86\paperwidth]
+      at ($(current page.center)+(0,-12mm)$)
+      {{\displayblack\fontsize{18}{24}\selectfont\color{gdbone}#1\par}\vskip2mm
+       \gdrule[0.3\paperwidth]\par\vskip2mm
+       {\itshape\color{gdgold}\normalsize #2\par}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% -------------------------------------------------------------------- plates
+%% \begin{plate}[accent]{Title} ... \end{plate}: an armour plate with
+%% chamfered corners, gold edge, a title band in the accent colour (chapter
+%% blue by default) and a rivet in each lower corner. An empty title drops
+%% the band. \begin{sealedplate}... is the same plate with a wax seal hanging
+%% from its upper right corner.
+\newlength{\gdchamfer}
+\setlength{\gdchamfer}{2.2mm}
+\def\gdchamferpath#1#2#3#4{% nw ne se sw corners, chamfer
+  ([xshift=\gdchamfer]#1) -- ([xshift=-\gdchamfer]#2) -- ([yshift=-\gdchamfer]#2)
+  -- ([yshift=\gdchamfer]#3) -- ([xshift=-\gdchamfer]#3) -- ([xshift=\gdchamfer]#4)
+  -- ([yshift=\gdchamfer]#4) -- ([yshift=-\gdchamfer]#1) -- cycle}
+\tcbset{
+  gdplate/.style={enhanced, boxrule=0.6pt, arc=0pt,
+    left=2.4mm, right=2.4mm, top=1.6mm, bottom=1.8mm, boxsep=0pt,
+    toptitle=0.9mm, bottomtitle=0.7mm, titlerule=0pt,
+    fontupper=\small\raggedright\color{gdbone}, before skip=1mm, after skip=1mm,
+    fonttitle=\display\scriptsize\color{gdbright},
+    frame code={\path[fill=gdplate,fill opacity=0.93,draw=gdgold!80!gdbronze,line width=0.6pt]
+      \gdchamferpath{frame.north west}{frame.north east}{frame.south east}{frame.south west};},
+    interior code={}, interior titled code={},
+    title code={\path[fill=#1] \gdchamferpath{title.north west}{title.north east}
+        {title.south east}{title.south west};
+      \draw[gdgold,line width=0.4pt] (title.south west) -- (title.south east);},
+    overlay={\foreach \c/\d in {south west/1,south east/-1}
+      {\fill[gdsteel] ([xshift=\d*3.6mm,yshift=1.5mm]frame.\c) circle (0.5mm);
+       \fill[gddim] ([xshift=\d*3.6mm-0.15mm,yshift=1.65mm]frame.\c) circle (0.18mm);}}},
+  gdtitle/.code={\if\relax\detokenize{#1}\relax\else\tcbset{title={#1}}\fi},
+}
+\newtcolorbox{plate}[2][gdblue]{gdplate=#1, gdtitle={#2}}
+\newtcolorbox{sealedplate}[2][gdblue]{gdplate=#1, gdtitle={#2},
+  overlay app={\pic[scale=0.42] at ([xshift=-7mm,yshift=-0.6mm]frame.north east) {gdseal};},
+  right=9mm}
+
+%% The seal on its own, e.g. on a figure: \gdseal[scale] (TikZ node coords
+%% inside a picture, or as inline material).
+\newcommand{\gdseal}[1][0.5]{\tikz[baseline=0pt]\pic[scale=#1]{gdseal};}
+\newcommand{\gdemblem}[1][0.5]{\tikz[baseline=-1.5ex]\pic[scale=#1]{gdemblem};}
+
+%% ----------------------------------------------------------------- scroll
+%% \begin{scroll}[source] key message \end{scroll}: dark ink on parchment,
+%% rolled ends top and bottom, the source in small capitals at the foot.
+\newtcolorbox{scroll}[1][]{enhanced, arc=0pt, boxrule=0pt, frame hidden,
+  colback=gdparch, left=4mm, right=4mm, top=3mm, bottom=3mm, boxsep=0pt,
+  fontupper=\itshape\color{gdink}, before skip=1.5mm, after skip=1.5mm,
+  interior code={\shade[top color=gdparch!85!gdink,bottom color=gdparch,middle color=gdparch!96!white]
+      (interior.south west) rectangle (interior.north east);},
+  overlay={\foreach \w/\e/\s in {north west/north east/1,south west/south east/-1} {
+      \shade[top color=gdparch!70!gdink,bottom color=gdparch!70!gdink,middle color=gdparch!95!white]
+        ([xshift=-1.5mm,yshift=-\s*1mm]frame.\w) rectangle ([xshift=1.5mm,yshift=\s*1.4mm]frame.\e);
+      \fill[gdbronze] ([xshift=-1.5mm,yshift=\s*0.2mm]frame.\w) ellipse (0.9mm and 1.3mm);
+      \fill[gdbronze] ([xshift=1.5mm,yshift=\s*0.2mm]frame.\e) ellipse (0.9mm and 1.3mm);}},
+  after upper={\if\relax\detokenize{#1}\relax\else
+    \par\vskip1mm\hfill{\normalfont\cinzel\tiny\color{gdink!80}\textendash\ #1}\fi}}
+
+%% -------------------------------------------------------------- cogitator
+%% \begin{cogitator}[label] commands \end{cogitator}: green phosphor on black.
+%% The body is verbatim (a listing): $, \ and _ need no escaping, and the
+%% frame needs [fragile].
+\newtcblisting{cogitator}[1][]{enhanced, listing only, arc=0pt, boxrule=0.5pt,
+  listing options={basicstyle=\ttfamily\footnotesize\color{gdgreen},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  colback=black, opacityback=0.85, colframe=gdgreen!35!black,
+  left=2.6mm, right=2mm, top=5mm, bottom=1.8mm, boxsep=0pt,
+  overlay={%
+    \fill[gdgreen!18!black] ([xshift=0.3mm,yshift=-0.3mm]frame.north west)
+      rectangle ([xshift=-0.3mm,yshift=-3.4mm]frame.north east);
+    \node[anchor=west,font=\display\fontsize{5}{6}\selectfont,text=gdgreen!80]
+      at ([xshift=2.4mm,yshift=-1.9mm]frame.north west) {Cogitator};
+    \node[anchor=east,font=\tiny\ttfamily,text=gdgreen!60]
+      at ([xshift=-2mm,yshift=-1.9mm]frame.north east) {#1};}}
+
+%% --------------------------------------------------------------------- tags
+%% \gdtag{colour}{TEXT} filled, \gdtagline{colour}{TEXT} outlined; chamfered
+%% like the plates. Presets for the usual states.
+\tikzset{gdtagshape/.style={chamfered rectangle,
+  chamfered rectangle corners={north west,south east}, chamfered rectangle xsep=1.2pt,
+  inner xsep=2.6pt,inner ysep=1.3pt,font=\cinzel\fontsize{5.2}{6}\selectfont}}
+\newcommand{\gdtag}[3][gdvoid]{%
+  \tikz[baseline=(c.base)]\node[gdtagshape,fill=#2,text=#1] (c) {\strut #3};}
+\newcommand{\gdtagline}[2]{%
+  \tikz[baseline=(c.base)]\node[gdtagshape,draw=#1,line width=0.4pt,text=#1] (c) {\strut #2};}
+\newcommand{\sanctioned}{\gdtag{gdgreen}{SANCTIONED}}
+\newcommand{\pending}{\gdtag{gdamber}{PENDING}}
+\newcommand{\purged}{\gdtag[gdbone]{gdred}{PURGED}}
+\newcommand{\servitor}{\gdtagline{gdgold}{SERVITOR}}
+\newcommand{\commander}{\gdtag{gdgold}{COMMANDER}}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{gdbronze}
+\newcommand{\colhead}[1]{\leavevmode{\display\fontsize{6}{7.5}\selectfont\color{gdgold}#1}}
+\newcommand{\colheadc}[2]{\leavevmode{\display\fontsize{6}{7.5}\selectfont\color{#1}#2}}
+\newcommand{\gdrows}{\rowcolors{2}{gdvoid}{gdplate}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{gdbone!90}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\gdfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{gddim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{gdbright}{#1}}}
+\newcommand{\gold}[1]{\NoCaseChange{\textcolor{gdgold}{#1}}}
+\newcommand{\blood}[1]{\NoCaseChange{\textcolor{gdred!80!gdbone}{#1}}}
+\newcommand{\gr}[1]{\NoCaseChange{\textcolor{gdgreen}{#1}}}
+\newcommand{\bignum}[2][gdbright]{{\displayblack\fontsize{24}{26}\selectfont\color{#1}#2}}
+%% A blackletter initial for an opening paragraph: \gdinitial{T}he ...
+\newcommand{\gdinitial}[1]{{\gothic\color{gdred!85!gdbone}\Large #1}}
+
+\mode<all>

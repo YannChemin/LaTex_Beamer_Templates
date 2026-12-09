@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the DungeonKitchen palette: recipe cards with
+// ink edges, tomato for the main dish, herb green for a passed tasting,
+// slime blue for the way back.
+digraph recipe {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.45, pad=0.05];
+  node  [shape=box, style="filled", fillcolor="#fbf5e6", penwidth=1.3,
+         color="#3a2a1c", fontname="Alegreya Sans Medium", fontsize=15,
+         fontcolor="#3a2a1c", margin="0.18,0.08"];
+  edge  [color="#3a2a1c", penwidth=1.2, arrowsize=0.7];
+
+  gather [label=<<FONT FACE="Comic Neue Bold" COLOR="#7a5230">Gather</FONT><BR/>data, sources>];
+  prep   [label=<<FONT FACE="Comic Neue Bold" COLOR="#7a5230">Prepare</FONT><BR/>scripts, model>];
+  taste  [color="#4e8a3a", label=<<FONT FACE="Comic Neue Bold" COLOR="#4e8a3a">Taste</FONT><BR/>make check>];
+  serve  [fillcolor="#c2412d", fontcolor="#fbf5e6", label=<<FONT FACE="Comic Neue Bold" COLOR="#fbf5e6">Serve</FONT><BR/>decide, sign>];
+
+  gather -> prep -> taste -> serve;
+  taste -> prep [color="#3f84a8", style=dashed, constraint=false];
+}

@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (cyan), key (yellow), pass (green), alert (magenta)
+item,value,group
+Option A,42,base
+Option B,27,base
+Option C,63,key
+Checked,51,pass
+At risk,12,alert

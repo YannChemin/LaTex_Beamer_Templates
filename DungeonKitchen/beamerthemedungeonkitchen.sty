@@ -1,0 +1,379 @@
+%% beamerthemedungeonkitchen -- a field-kitchen journal deck theme.
+%%
+%% The look: an adventurer's cookbook kept on the way down a dungeon. Warm
+%% paper with burnt edges and a bowl stain, hand-inked lines (TikZ random
+%% steps), a storybook serif for titles (Alegreya), a friendly sans for the
+%% text (Alegreya Sans) and a lettering face for notes (Comic Neue). Cards are
+%% recipe cards with a tab; notes go in speech bubbles; commands go on a
+%% chalkboard; results get rubber stamps; a five-axis balance chart closes a
+%% "meal". Pages count as dungeon floors (B3F), dividers are stone walls.
+%% Every ornament is drawn in TikZ.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \dk.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemedungeonkitchen}[2026/12/09 DungeonKitchen]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.misc,decorations.pathmorphing}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{dkpaper}{HTML}{F3E7CD}   % page
+\definecolor{dkcard}{HTML}{FBF5E6}    % card fill
+\definecolor{dkkraft}{HTML}{E4D2AA}   % darker paper, table rows
+\definecolor{dkink}{HTML}{3A2A1C}     % ink, text
+\definecolor{dksepia}{HTML}{7A5230}   % secondary ink
+\definecolor{dkdim}{HTML}{8C7A63}     % faint text
+\definecolor{dktomato}{HTML}{C2412D}  % heat, emphasis, risk
+\definecolor{dkherb}{HTML}{4E8A3A}    % fresh, passed
+\definecolor{dkochre}{HTML}{D0912F}   % broth, warnings, highlights
+\definecolor{dkslime}{HTML}{3F84A8}   % water, the system side
+\definecolor{dkstone}{HTML}{4A443E}   % dungeon stone
+\definecolor{dkslate}{HTML}{2E3532}   % chalkboard
+\definecolor{dkchalk}{HTML}{EDE8DD}   % chalk
+
+\setbeamercolor{normal text}{fg=dkink,bg=dkpaper}
+\setbeamercolor{background canvas}{bg=dkpaper}
+\setbeamercolor{frametitle}{fg=dkink}
+\setbeamercolor{structure}{fg=dktomato}
+\setbeamercolor{alerted text}{fg=dktomato}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\dkfontpath}{fonts/}
+\setsansfont{Alegreya Sans}[
+  Path=\dkfontpath, Scale=1.06, Numbers=Lining,
+  UprightFont=AlegreyaSans-Medium.otf, ItalicFont=AlegreyaSans-MediumItalic.otf,
+  BoldFont=AlegreyaSans-Bold.otf, BoldItalicFont=AlegreyaSans-BoldItalic.otf]
+\renewcommand{\familydefault}{\sfdefault}
+\newfontfamily\storybook{Alegreya}[
+  Path=\dkfontpath, Numbers=Lining, UprightFont=Alegreya-Black.otf,
+  BoldFont=Alegreya-Black.otf, ItalicFont=Alegreya-BoldItalic.otf]
+\newfontfamily\storybookbold{Alegreya}[
+  Path=\dkfontpath, Numbers=Lining, UprightFont=Alegreya-Bold.otf,
+  ItalicFont=Alegreya-BoldItalic.otf]
+\newfontfamily\hand{Comic Neue}[
+  Path=\dkfontpath, UprightFont=ComicNeue-Bold.otf, BoldFont=ComicNeue-Bold.otf]
+\newfontfamily\handlight{Comic Neue}[Path=\dkfontpath, UprightFont=ComicNeue-Regular.otf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\newfontfamily\dksymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\dksym}[1]{{\dksymfont#1}}
+\newunicodechar{→}{\dksym{→}}
+\newunicodechar{←}{\dksym{←}}
+\newunicodechar{↔}{\dksym{↔}}
+\newunicodechar{✓}{\dksym{✓}}
+\newunicodechar{✗}{\dksym{✗}}
+\newunicodechar{⚠}{\dksym{⚠}}
+\newunicodechar{×}{\dksym{×}}
+\newunicodechar{≥}{\dksym{≥}}
+\newunicodechar{≤}{\dksym{≤}}
+\newunicodechar{★}{\dksym{★}}
+\newunicodechar{☆}{\dksym{☆}}
+
+%% ---------------------------------------------------------------- the ink
+%% Hand-inked lines: a slightly wobbling stroke. The seed is fixed so the
+%% wobble is the same at every build.
+\AtBeginDocument{\pgfmathsetseed{1983}}
+\tikzset{
+  ink/.style={draw=#1, line width=0.75pt, line cap=round, line join=round,
+    decorate, decoration={random steps, segment length=2.4mm, amplitude=0.32pt}},
+  ink/.default=dkink,
+  thinink/.style={ink=#1, line width=0.45pt},
+  thinink/.default=dksepia,
+  inkarrow/.style={draw=#1, line width=0.8pt, line cap=round, -{Stealth[length=2.2mm,width=1.8mm]}},
+  inkarrow/.default=dkink,
+}
+
+%% ------------------------------------------------------------- drawings
+\tikzset{
+  %% A flame, base at the origin, 1.3 high.
+  pics/dkflame/.style={code={
+    \fill[dktomato] (0,0) .. controls (0.55,0.15) and (0.35,0.75) .. (0.05,1.3)
+      .. controls (0.1,0.85) and (-0.15,0.8) .. (-0.25,0.55)
+      .. controls (-0.4,0.35) and (-0.35,0.05) .. (0,0);
+    \fill[dkochre] (0,0.05) .. controls (0.32,0.12) and (0.22,0.5) .. (0.03,0.85)
+      .. controls (0.02,0.55) and (-0.15,0.5) .. (-0.18,0.32) .. controls (-0.22,0.15) and (-0.15,0.05) .. (0,0.05);
+    \fill[dkcard] (0,0.08) .. controls (0.14,0.12) and (0.1,0.3) .. (0.02,0.45)
+      .. controls (-0.06,0.3) and (-0.1,0.12) .. (0,0.08);
+  }},
+  %% The cooking pot over a fire, base of the fire at the origin.
+  pics/dkpot/.style={code={
+    \foreach \a in {-25,25} \path[fill=dksepia,ink,rotate=\a] (-1.15,-0.12) rectangle (1.15,0.12);
+    \foreach \x/\s in {-0.45/0.75,0.42/0.8,0/1.0} \pic[scale=\s] at (\x,0.05) {dkflame};
+    \path[fill=dkstone,ink] (-1.15,2.25) -- (1.15,2.25)
+      .. controls (1.2,1.35) and (0.75,1.05) .. (0,1.05)
+      .. controls (-0.75,1.05) and (-1.2,1.35) .. (-1.15,2.25) -- cycle;
+    \draw[dkpaper,line width=1pt,opacity=0.35,line cap=round] (-0.85,2.0) .. controls (-0.85,1.6) .. (-0.55,1.35);
+    \path[fill=dkochre,draw=dkink,line width=0.75pt] (0,2.25) ellipse (1.25 and 0.2);
+    \fill[dkherb] (-0.4,2.27) ellipse (0.14 and 0.05) (0.3,2.22) ellipse (0.12 and 0.045);
+    \fill[dktomato] (0.05,2.3) circle (0.06) (-0.15,2.2) circle (0.05);
+    \foreach \s in {-1,1} \draw[dkink,line width=1.1pt,line cap=round] (\s*1.15,2.05) .. controls (\s*1.5,2.05) and (\s*1.5,1.7) .. (\s*1.08,1.65);
+    \foreach \x in {-0.45,0.05,0.55}
+      \draw[dkdim,line width=0.7pt,line cap=round] (\x,2.6) .. controls (\x+0.25,2.85) and (\x-0.25,3.05) .. (\x,3.3)
+        .. controls (\x+0.2,3.5) .. (\x+0.05,3.7);
+  }},
+  %% Stone stairs going down to the right, top step at the origin.
+  pics/dkstairs/.style={code={
+    \foreach \i in {0,...,5} {
+      \pgfmathsetmacro{\shade}{100-14*\i}
+      \path[fill=dkkraft!\shade!dkstone,ink=dkink] (\i*0.6,-\i*0.42) rectangle ++(3.4-0.25*\i,-0.42);}
+    \draw[ink=dkchalk,line width=0.6pt] (0,0) -- (3.6,-2.52);
+  }},
+}
+\newcommand{\dkpot}[1][0.5]{\tikz[baseline=0pt]\pic[scale=#1]{dkpot};}
+\newcommand{\dkflame}[1][0.3]{\tikz[baseline=0pt]\pic[scale=#1]{dkflame};}
+
+%% The title rule: a brush stroke in tomato, thick on the left and tapering.
+\newcommand{\dkbrush}[1][0.42\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (0,-0.8mm) rectangle (1,1mm);
+    \fill[dktomato,opacity=0.9] (0,-0.6mm) .. controls (0.02,0.5mm) .. (0.1,0.7mm)
+      .. controls (0.5,0.6mm) and (0.8,0.45mm) .. (1,0.1mm)
+      .. controls (0.8,-0.05mm) and (0.4,-0.25mm) .. (0.08,-0.45mm) -- cycle;
+    \fill[dktomato,opacity=0.35] (0.55,-0.25mm) .. controls (0.75,-0.3mm) .. (0.92,-0.2mm)
+      .. controls (0.75,-0.4mm) .. (0.6,-0.4mm) -- cycle;
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\dkmargin}
+\setlength{\dkmargin}{11mm}
+\setbeamersize{text margin left=\dkmargin, text margin right=\dkmargin}
+%% Bullets are beans, sub-bullets leaves; enumerations are inked circles.
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\path[fill=dkochre,draw=dkink,line width=0.4pt,rotate=20] (0,0) ellipse (0.95mm and 0.65mm);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\path[fill=dkherb,draw=dkink,line width=0.3pt]
+  (0,0) .. controls (0.6mm,0.9mm) and (1.4mm,0.7mm) .. (1.8mm,0) .. controls (1.4mm,-0.7mm) and (0.6mm,-0.9mm) .. (0,0);}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{dksepia}{\textendash}}
+\setbeamertemplate{enumerate item}{%
+  \tikz[baseline=(n.base)]\node[circle,draw=dktomato,line width=0.6pt,inner sep=0.6pt,minimum size=3.6mm,
+    font=\hand\scriptsize,text=dktomato] (n) {\insertenumlabel};}
+\setbeamertemplate{enumerate subitem}{\textcolor{dksepia}{\hand\scriptsize\alph{enumii})}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=dksepia}
+\setlength{\leftmargini}{1.4em}
+
+\newcommand{\dkground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\dkground}}
+
+\setbeamertemplate{frametitle}{%
+  \vskip3.2mm%
+  \parbox{\dimexpr\paperwidth-2\dkmargin\relax}{%
+    \raggedright\storybook\Large\color{dkink}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\hand\footnotesize\color{dksepia}\insertframesubtitle\par}\fi}%
+  \par\vskip0.6mm\dkbrush\par
+  \vskip0.6mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% A dotted trail with a flame at the current page; deck name on the left,
+%% a note in the middle, the page as a dungeon floor (B3F) on the right.
+\newcommand{\dkfooterclass}{field notes, not for the guild}
+\newcommand{\dkfooterdeck}{Deck name}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\dkprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\dkmargin,8.2mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\dkmargin,8.2mm)$);
+    \draw[dkdim,line width=0.7pt,dash pattern=on 0.1pt off 1.6pt,line cap=round] (bl) -- (br);
+    \draw[dksepia,line width=0.7pt,dash pattern=on 2.4pt off 1.4pt,line cap=round] (bl) -- ($(bl)!\dkprog!(br)$);
+    \pic[scale=0.24] at ($($(bl)!\dkprog!(br)$)+(0,-0.25mm)$) {dkflame};
+    \node[anchor=west,inner sep=0pt,font=\scriptsize] at ($(current page.south west)+(\dkmargin,4mm)$)
+      {{\hand\textcolor{dksepia}{\dkfooterdeck}}\textcolor{dkdim}{\ \textperiodcentered\ \itshape\insertsectionhead}};
+    \node[inner sep=0pt,font=\scriptsize] at ($(current page.south)+(0,4mm)$)
+      {\handlight\textcolor{dkdim}{\dkfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\footnotesize] at ($(current page.south east)+(-\dkmargin,4mm)$)
+      {{\storybook\textcolor{dktomato}{B\insertframenumber F}}%
+       {\hand\scriptsize\textcolor{dkdim}{\ of B\inserttotalframenumber F}}};
+  \end{tikzpicture}%
+  \vskip11mm}
+
+%% ------------------------------------------------------------- title slide
+%% \dkkicker is the hand-lettered line above the title; a longer title can
+%% renew \dktitlesize.
+\newcommand{\dkkicker}{From the field kitchen}
+\newcommand{\dktitlesize}{\fontsize{28}{32}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \pic[scale=0.95] at ($(current page.south east)+(-36mm,20mm)$) {dkpot};
+    \node[anchor=west,inner sep=0pt] at ($(current page.west)+(\dkmargin,16mm)$)
+      {\parbox{0.6\paperwidth}{\raggedright
+        {\hand\large\color{dksepia}\dkkicker\par}\vskip1.5mm
+        {\storybook\dktitlesize\selectfont\color{dkink}\inserttitle\par}
+        \vskip2.5mm{\storybookbold\itshape\large\color{dktomato!85!dkink}\insertsubtitle\par}}};
+    \node[anchor=north west,inner sep=0pt] at ($(current page.west)+(\dkmargin,1mm)$)
+      {\dkbrush[0.4\paperwidth]};
+    \node[anchor=north west,inner sep=0pt,align=left] at ($(current page.west)+(\dkmargin,-4mm)$)
+      {\color{dkink}\normalsize\insertauthor\\[0.6mm]\color{dksepia}\footnotesize\itshape\insertinstitute\\[1mm]
+       {\hand\scriptsize\color{dktomato}\insertdate}};
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \dksection{2}{Evidence}{what the data says}: floor B2F, on a stone wall,
+%% with the stairs going down.
+\newcommand{\dksection}[3]{%
+  \section{#2}%
+  {\renewcommand{\dkground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=1.05] at ($(current page.west)+(14mm,6mm)$) {dkstairs};
+    \pic[scale=0.55] at ($(current page.west)+(28mm,14mm)$) {dkflame};
+    \draw[ink=dksepia,line width=1.4pt] ($(current page.west)+(28mm,14mm)$) -- ++(0,-9mm);
+    \node[anchor=south west,inner sep=0pt,text=dkochre]
+      at ($(current page.south west)+(82mm,44mm)$)
+      {\storybook\fontsize{58}{58}\selectfont B#1F};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.south west)+(82mm,41mm)$)
+      {\parbox{0.5\paperwidth}{\raggedright
+        {\storybook\fontsize{22}{26}\selectfont\color{dkchalk}#2\par}\vskip1mm
+        \dkbrush[0.36\paperwidth]\par\vskip1.6mm
+        {\hand\color{dkochre!70!dkchalk}\normalsize #3\par}}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \dkclosing{Time to eat.}{questions, contact}
+\newcommand{\dkclosing}[2]{%
+  {\renewcommand{\dkground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \pic[scale=0.75] at ($(current page.north)+(0,-36mm)$) {dkpot};
+    \node[inner sep=0pt,align=center,text width=0.86\paperwidth]
+      at ($(current page.center)+(0,-14mm)$)
+      {{\storybook\fontsize{24}{28}\selectfont\color{dkink}#1\par}\vskip1.6mm
+       \dkbrush[0.3\paperwidth]\par\vskip2mm
+       {\hand\color{dksepia}\normalsize #2\par}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ------------------------------------------------------------ recipe cards
+%% \begin{recipe}[tab colour]{Title} ... \end{recipe}: a light card with an
+%% inked edge and a tab with the title in hand lettering. Tab colours:
+%% dktomato (default), dkherb, dkochre, dkslime, dksepia. An empty title
+%% drops the tab.
+\tcbset{
+  dkcard/.style={enhanced, boxrule=0pt, arc=0pt,
+    left=2.6mm, right=2.6mm, top=1.8mm, bottom=1.8mm, boxsep=0pt,
+    fontupper=\small\raggedright\color{dkink}, before skip=1.2mm, after skip=1.2mm,
+    frame code={\path[fill=dkink,opacity=0.12] ([xshift=0.8mm,yshift=-0.8mm]frame.south west)
+        rectangle ([xshift=0.8mm,yshift=-0.8mm]frame.north east);
+      \path[fill=dkcard,ink] (frame.south west) rectangle (frame.north east);},
+    interior code={}, interior titled code={},
+    fonttitle=\hand\footnotesize, coltitle=dkcard,
+    attach boxed title to top left={xshift=3mm,yshift*=-\tcboxedtitleheight/2},
+    boxed title style={enhanced, boxrule=0pt, arc=0pt, left=1.6mm, right=1.6mm,
+      top=0.5mm, bottom=0.5mm, boxsep=0pt,
+      frame code={\path[fill=#1,ink] (frame.south west) rectangle (frame.north east);},
+      interior code={}}},
+  dktitle/.code={\if\relax\detokenize{#1}\relax\else
+    \tcbset{title={#1}, top=3.6mm}\fi},
+}
+\newtcolorbox{recipe}[2][dktomato]{dkcard=#1, dktitle={#2}}
+
+%% \ingredient{name}{quantity}: a bean, the name, dotted leaders, the
+%% quantity in hand lettering. Use in a recipe card, one per line.
+\newcommand{\ingredient}[2]{\par\noindent\hbox to \linewidth{%
+  \usebeamertemplate{itemize item}\ #1\ \leaders\hbox to 0.55em{\hss\textcolor{dkdim}{.}\hss}\hfill
+  \ {\hand\color{dksepia}#2}}\par}
+
+%% \dkstat{label}{n}: a rating out of five, as inked dots (\dkstat[3]{..}{..}
+%% for another scale).
+\newcommand{\dkstat}[3][5]{\par\noindent\hbox to \linewidth{#2\hfill
+  \tikz[baseline=-0.6ex]{\foreach \i in {1,...,#1} {
+    \ifnum\i>#3\relax\path[draw=dkink,line width=0.45pt] (\i*3.2mm,0) circle (1.1mm);
+    \else\path[fill=dktomato,draw=dkink,line width=0.45pt] (\i*3.2mm,0) circle (1.1mm);\fi}}}\par}
+
+%% --------------------------------------------------------- speech bubble
+%% \begin{bubble} a remark \end{bubble}: a white speech bubble with its tail
+%% at the lower left, in hand lettering. \begin{bubble}[right] puts the tail
+%% at the lower right.
+\newtcolorbox{bubble}[1][left]{enhanced, boxrule=0pt, arc=0pt,
+  left=3.2mm, right=3.2mm, top=2mm, bottom=2mm, boxsep=0pt,
+  fontupper=\hand\small\color{dkink}, before skip=1.5mm, after skip=4.5mm,
+  frame code={%
+    \def\dkside{#1}\def\dkleft{left}%
+    \ifx\dkside\dkleft\def\dkc{south west}\def\dks{1}\else\def\dkc{south east}\def\dks{-1}\fi
+    \path[fill=white,draw=dkink,line width=0.75pt,rounded corners=3.5mm]
+      (frame.south west) rectangle (frame.north east);
+    \coordinate (dkA) at ([xshift=\dks*8mm]frame.\dkc);
+    \coordinate (dkT) at ([xshift=\dks*4.5mm,yshift=-3.6mm]frame.\dkc);
+    \coordinate (dkB) at ([xshift=\dks*14mm]frame.\dkc);
+    \path[fill=white] ([yshift=0.8pt]dkA) -- (dkT) -- ([yshift=0.8pt]dkB) -- cycle;
+    \draw[dkink,line width=0.75pt,line join=round] (dkA) -- (dkT) -- (dkB);},
+  interior code={}}
+
+%% ------------------------------------------------------------- chalkboard
+%% \begin{slate}[label] commands \end{slate}: chalk on a board in a wooden
+%% frame. The body is verbatim (a listing): the frame needs [fragile].
+\newtcblisting{slate}[1][]{enhanced, listing only, arc=0.8mm, boxrule=1.6mm,
+  colback=dkslate, colframe=dksepia,
+  listing options={basicstyle=\ttfamily\footnotesize\color{dkchalk},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  left=2.6mm, right=2mm, top=4.4mm, bottom=1.6mm, boxsep=0pt,
+  before skip=1.2mm, after skip=1.2mm,
+  overlay={%
+    \node[anchor=west,font=\hand\scriptsize,text=dkochre!80!dkchalk]
+      at ([xshift=4mm,yshift=-3.6mm]frame.north west) {Today's menu};
+    \node[anchor=east,font=\handlight\scriptsize,text=dkchalk!70]
+      at ([xshift=-4mm,yshift=-3.6mm]frame.north east) {#1};
+    \fill[dkchalk!85] ([xshift=-9mm,yshift=1.8mm]frame.south east) rectangle ++(5mm,1.2mm);}}
+
+%% ------------------------------------------------------------------ stamps
+%% \dkstamp[colour]{TEXT}: a rubber stamp, tilted, double-ruled.
+%% \tasty (passed, recommended), \cooked (done), \raw (not started),
+%% \poison (failed, a risk).
+\newcommand{\dkstamp}[2][dktomato]{%
+  \tikz[baseline=(s.base)]\node[rotate=-5,draw=#1,line width=0.7pt,double=dkcard,double distance=0.5pt,
+    rounded corners=0.6mm,text=#1,inner xsep=2.2pt,inner ysep=1.2pt,opacity=0.9,text opacity=0.95,
+    font=\storybook\fontsize{6.2}{7}\selectfont] (s) {\strut #2};}
+\newcommand{\tasty}{\dkstamp[dkherb]{TASTY!}}
+\newcommand{\cooked}{\dkstamp[dksepia]{COOKED}}
+\newcommand{\raw}{\dkstamp[dkochre]{RAW}}
+\newcommand{\poison}{\dkstamp[dktomato]{POISON}}
+
+%% ------------------------------------------------------------ balance chart
+%% \dkbalance[radius]{v1,...,v5}{l1,...,l5}: a five-axis balance chart (the
+%% "nutrition" of a meal, or any five scores), values 0 to 1.
+\newcommand{\dkbalance}[3][13mm]{%
+  \begin{tikzpicture}[baseline=(current bounding box.center)]
+    \foreach \r in {0.25,0.5,0.75,1}
+      \draw[dkdim,line width=0.35pt] (90:\r*#1) \foreach \k in {1,...,4} {-- (90-72*\k:\r*#1)} -- cycle;
+    \foreach \l [count=\k from 0] in {#3} {
+      \draw[dkdim,line width=0.35pt] (0,0) -- (90-72*\k:#1);
+      \node[font=\hand\scriptsize,text=dksepia,inner sep=1.5pt] at (90-72*\k:#1+4.5mm) {\l};}
+    \foreach \v [count=\k from 0] in {#2} \coordinate (dkv\k) at (90-72*\k:\v*#1);
+    \path[fill=dktomato,fill opacity=0.3,ink=dktomato] (dkv0) -- (dkv1) -- (dkv2) -- (dkv3) -- (dkv4) -- cycle;
+    \foreach \k in {0,...,4} \fill[dktomato] (dkv\k) circle (0.6mm);
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{dksepia}
+\newcommand{\colhead}[1]{\leavevmode{\hand\footnotesize\color{dktomato}#1}}
+\newcommand{\colheadc}[2]{\leavevmode{\hand\footnotesize\color{#1}#2}}
+\newcommand{\dkrows}{\rowcolors{2}{dkcard!60!dkpaper}{dkkraft!55!dkpaper}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{dksepia}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\dkfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{dkdim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{dktomato}{#1}}}
+\newcommand{\herb}[1]{\NoCaseChange{\textcolor{dkherb}{#1}}}
+\newcommand{\broth}[1]{\NoCaseChange{\textcolor{dkochre!85!dkink}{#1}}}
+\newcommand{\slime}[1]{\NoCaseChange{\textcolor{dkslime}{#1}}}
+\newcommand{\bignum}[2][dktomato]{{\storybook\fontsize{26}{28}\selectfont\color{#1}#2}}
+%% A hand-lettered marginal note: \scribble{remember the salt}
+\newcommand{\scribble}[1]{{\hand\color{dkslime}#1}}
+
+\mode<all>

@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (chapter blue), key (gold), pass (green), alert (red)
+item,value,group
+First objective,42,base
+Second objective,27,base
+Main effort,63,key
+Verified,51,pass
+Losses,12,alert

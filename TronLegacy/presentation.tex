@@ -1,0 +1,198 @@
+%% Lecture template -- TronLegacy look (Gridline theme).
+%% Copy this folder to a new deck folder, rename nothing, and
+%% replace the example slides. Every slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% Section and frame titles go through \MakeUppercase in Orbitron: no \code{}
+%% and no U+00B7 in titles.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemegridline}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\gridfooterdeck}{DECK NAME}
+\renewcommand{\gridfooterclass}{PERSONAL \textendash{} DRAFT}
+%% A long title can shrink: \renewcommand{\gridtitlesize}{\fontsize{18}{22}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion \textperiodcentered{} venue \textperiodcentered{} audience}
+\date{8 DECEMBER 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The question in one line}
+  \begin{card}[gwhite]{}
+    {\large State the question the deck answers, with the \hl{key word} in white,
+    the \ora{risk or human decision} in orange and the \cy{system side} in cyan.}
+  \end{card}
+  \vskip3mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{card}{A \gsym{·} First option}
+      Cyan card: the default accent, for the system side.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}{B \gsym{·} Second option}
+      Two or three lines per card read best.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}[ggreen]{C \gsym{·} Passed}
+      Green card: a check passed, the recommended path.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}[gorange]{Human side}
+      Orange card: the human decision, guardrails, risks.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A table with sources}
+  \small
+  \gridrows
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+      >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+    \colhead{Item} & \colhead{What it is (measured on date)} & \colhead{Limit} \\
+    \midrule
+    First item & A sentence of detail, with a \code{command} or a path & \ora{the binding limit} \\
+    Second item & Rows alternate between the void and the panel colour & \gr{passes} \\
+    Third item & \hl{White} for the one number the reader must keep & none \\
+    Fourth item & Keep to six or seven rows at \code{\textbackslash small} & \dimtext{dim: secondary} \\
+  \end{tabularx}
+  \vskip1mm
+  {\footnotesize\dimtext{Sources: every number on a slide names its file or report here,
+  e.g.\ \code{data/example.csv}.}}
+\end{frame}
+
+%% ============================================================================
+\gridsection{01}{Evidence}{a figure, numbers \& a diagram}
+
+\begin{frame}{A data figure with a stat card}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.60\textwidth}
+    \gridfig[0.66]{build/example_bars}
+    \column{0.37\textwidth}
+    \begin{card}{The shape of it}
+      \bignum{63}\par\dimtext{the largest value, option C}\par\vskip1.5mm
+      \bignum[gorange]{12}\par\dimtext{left for human review}\par\vskip1.5mm
+      \bignum[ggreen]{0}\par\dimtext{frames overflowing (make check)}
+    \end{card}
+  \end{columns}
+  {\footnotesize\dimtext{\code{data/example.csv}, drawn by \code{scripts/make\_figures.py}
+  in the theme colours.}}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Graphviz diagram}
+  \centering
+  \gridfig[0.42]{build/flow}
+  \vskip3mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{card}{Source}
+      \code{diagrams/flow.dot}; the bundled fonts reach Graphviz through
+      \code{diagrams/fonts.conf}.
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[ggreen]{Build}
+      \code{make} renders every \code{diagrams/*.dot} to \code{build/*.pdf}.
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[gorange]{Chips}
+      \human{} \agent{} \machine{} \gate{} mark who does what.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ============================================================================
+\gridsection{02}{Method}{a terminal, a flow \& a decision}
+
+\begin{frame}{Commands in a terminal card}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.54\textwidth}
+    \begin{terminal}[host]
+\textcolor{gdim}{\# a comment line in dim}\\
+make\\
+make check\\[1mm]
+\textcolor{gdim}{\# long lines break with a backslash}\\
+python3 scripts/make\_figures.py \textbackslash\\
+\ \ --verbose
+    \end{terminal}
+    \column{0.42\textwidth}
+    \begin{card}[ggreen]{Why it works}
+      Plain \code{\textbackslash\textbackslash} line breaks; escape \code{\_},
+      \code{\%}, \code{\#} and \code{\textasciitilde}.
+    \end{card}
+    \begin{card}[gamber]{Watch}
+      Amber is for warnings and open questions.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A flow drawn in light-lines}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, stw/.style={text width=24mm, minimum height=13mm}]
+    \foreach \i/\c/\t/\d in {1/gcyan/INPUT/data in,2/gcyan/PROCESS/scripts run,
+                             3/ggreen/GATE/make check,4/gorange/HUMAN/reads \& signs} {
+      \node[step=\c, stw] (s\i) at (\i*3.4,0) {{\orbitron\tiny\color{\c}\t}\\[0.5mm]\d};
+    }
+    \foreach \a/\b in {1/2,2/3,3/4} \draw[lightarrow] (s\a) -- (s\b);
+    \draw[lightarrow=gorange, dashed] (s4.south) -- ++(0,-6mm) -| (s2.south)
+      node[pos=0.25,below,text=gdim]{correction};
+  \end{tikzpicture}
+  \vskip5mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{card}{TikZ styles of the theme}
+      \code{light}, \code{lightarrow}, \code{lightbox}, \code{step}, each taking
+      an accent colour: \code{lightarrow=gorange}.
+    \end{card}
+    \column{0.48\textwidth}
+    \begin{card}[gorange]{Decision kept for the human}
+      Name the decision, the options and who takes it.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{card}{First point}
+      \begin{itemize}
+        \item Bullets are light rings.
+        \item Two to four per card.
+      \end{itemize}
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[ggreen]{Second point}
+      \begin{enumerate}
+        \item Numbers in Orbitron.
+        \item Short lines.
+      \end{enumerate}
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[gamber]{Third point}
+      An open question, with who answers it and by when.
+    \end{card}
+  \end{columns}
+  \vskip4mm
+  \centering
+  {\display\small\color{gcyan}first message \quad\textcolor{gdim}{\gsym{·}}\quad
+   second message \quad\textcolor{gdim}{\gsym{·}}\quad third message}
+\end{frame}
+
+\gridclosing{END OF LINE}{Next step: one line, with an owner and a date}
+
+\end{document}

@@ -1,0 +1,262 @@
+%% beamerthemegridline -- a neon deck theme drifted towards light-cycle films.
+%%
+%% XeLaTeX, bundled Orbitron + Rajdhani, generated grounds, full-bleed rule
+%% under each title, footer with progress bar, cards, terminal box, chips,
+%% `make check`. The ground is almost black with a faint grid and a perspective
+%% floor; every line is a light-line (thin bright core over a soft glow);
+%% cards have rounded corners with light traces at two corners instead of a
+%% notch; cyan is the system, ORANGE IS THE HUMAN SIDE AND THE GUARDRAILS;
+%% the glitch effect becomes a glow; section dividers carry a light disc.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemegridline}[2026/12/02 Gridline]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,fadings,arrows.meta,shapes.geometric,decorations.pathmorphing}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{gvoid}{HTML}{02050A}    % ground
+\definecolor{gpanel}{HTML}{06121A}   % card fill
+\definecolor{gcyan}{HTML}{6FF3FF}    % light-lines, system
+\definecolor{gwhite}{HTML}{E6FCFF}   % hottest light, titles
+\definecolor{gdeep}{HTML}{0B6E83}    % dim lines, grid
+\definecolor{gtext}{HTML}{CFEFF7}    % body text
+\definecolor{gdim}{HTML}{6E8C99}     % secondary text
+\definecolor{gorange}{HTML}{FF7A1A}  % human side, guardrails
+\definecolor{gamber}{HTML}{FFB347}   % warnings
+\definecolor{ggreen}{HTML}{7CFFB2}   % passed checks
+
+\setbeamercolor{normal text}{fg=gtext,bg=gvoid}
+\setbeamercolor{background canvas}{bg=gvoid}
+\setbeamercolor{frametitle}{fg=gwhite}
+\setbeamercolor{structure}{fg=gcyan}
+\setbeamercolor{alerted text}{fg=gorange}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\gridfontpath}{fonts/}
+\setsansfont{Rajdhani}[
+  Path=\gridfontpath,
+  UprightFont=Rajdhani-SemiBold.ttf, BoldFont=Rajdhani-Bold.ttf,
+  ItalicFont=Rajdhani-SemiBold.ttf, ItalicFeatures={FakeSlant=0.16},
+  BoldItalicFont=Rajdhani-Bold.ttf, BoldItalicFeatures={FakeSlant=0.16}]
+\renewcommand{\familydefault}{\sfdefault}
+\newfontfamily\orbitron{Orbitron}[
+  Path=\gridfontpath, UprightFont=Orbitron-Bold.ttf, BoldFont=Orbitron-Black.ttf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\newfontfamily\gridsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\gsym}[1]{{\gridsymfont#1}}
+\renewcommand{\S}{{\sffamily\char"00A7}}
+\newunicodechar{→}{\gsym{→}}
+\newunicodechar{←}{\gsym{←}}
+\newunicodechar{↔}{\gsym{↔}}
+\newunicodechar{✓}{\gsym{✓}}
+\newunicodechar{✗}{\gsym{✗}}
+\newunicodechar{⚠}{\gsym{⚠}}
+\newunicodechar{▌}{\gsym{▌}}
+\newunicodechar{×}{\gsym{×}}
+\newunicodechar{≥}{\gsym{≥}}
+
+\newcommand{\display}{\orbitron\addfontfeatures{LetterSpace=8}}
+\newcommand{\displayblack}{\orbitron\bfseries\addfontfeatures{LetterSpace=5}}
+
+%% ------------------------------------------------------------ light-lines
+%% Every rule and arrow is drawn twice: a wide, faint halo and a thin core.
+\tikzset{
+  light/.style={draw=#1, line width=0.5pt,
+    preaction={draw=#1, line width=2.6pt, opacity=0.22}},
+  light/.default=gcyan,
+  lightarrow/.style={light=#1, -{Latex[length=1.6mm,width=1.4mm]}},
+  lightarrow/.default=gcyan,
+  lightbox/.style={light=#1, rounded corners=1.2mm, fill=gpanel, fill opacity=0.92,
+    text opacity=1, text=gtext, font=\small, align=center, inner sep=1.6mm},
+  lightbox/.default=gcyan,
+  step/.style={lightbox=#1, minimum height=11mm, inner sep=0.8mm},
+  step/.default=gcyan,
+}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\gridmargin}
+\setlength{\gridmargin}{9mm}
+\setbeamersize{text margin left=\gridmargin, text margin right=\gridmargin}
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.15ex}{\tikz{\draw[light] (0,0) circle (0.75mm);\fill[gcyan] (0,0) circle (0.3mm);}}}
+\setbeamertemplate{itemize subitem}{\textcolor{gdeep}{\gsym{›}}}
+\setbeamertemplate{enumerate item}{\textcolor{gcyan}{\orbitron\footnotesize\insertenumlabel}}
+\setbeamertemplate{caption}{\insertcaption}
+\setlength{\leftmargini}{1.3em}
+
+\newcommand{\gridground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\gridground}}
+
+%% The title rule: a full-bleed light-line that brightens to the left, with
+%% an orange segment marking the human-facing start of the line.
+\newcommand{\gridrule}[1][\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \shade[left color=gcyan,right color=gvoid,opacity=0.25] (0,-0.9mm) rectangle (1,1.1mm);
+    \shade[left color=gcyan,right color=gdeep] (0,0) rectangle (1,0.25mm);
+    \fill[gorange] (0,0) rectangle (0.035,0.25mm);
+    \fill[gorange,opacity=0.3] (0,-0.9mm) rectangle (0.035,1.1mm);
+  \end{tikzpicture}}
+
+\setbeamertemplate{frametitle}{%
+  \vskip1.6mm%
+  \parbox{\dimexpr\paperwidth-2\gridmargin\relax}{%
+    \raggedright\display\large\color{gwhite}%
+    \MakeUppercase{\insertframetitle}\par}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at ($(current page.west |- 0,0)+(0,-1.2mm)$)
+      {\gridrule};
+  \end{tikzpicture}%
+  \vskip0.8mm%
+}
+
+%% ------------------------------------------------------------------ footer
+\newcommand{\gridfooterclass}{OPEN RECIPE \textendash{} PUBLIC DOMAIN}
+\newcommand{\gridfooterdeck}{DECK NAME}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\gridprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\gridmargin,6.6mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\gridmargin,6.6mm)$);
+    \draw[gdeep!70,line width=0.3pt] (bl) -- (br);
+    \draw[light] (bl) -- ($(bl)!\gridprog!(br)$);
+    \fill[gwhite] ($(bl)!\gridprog!(br)$) circle (0.55mm);
+    \fill[gcyan,opacity=0.3] ($(bl)!\gridprog!(br)$) circle (1.3mm);
+    \node[anchor=west,inner sep=0pt,font=\tiny] at ($(current page.south west)+(\gridmargin,3.1mm)$)
+      {{\orbitron\textcolor{gwhite}{\gridfooterdeck}}\textcolor{gorange}{\,//\,}%
+       \textcolor{gdim}{\insertsectionhead}};
+    \node[inner sep=0pt,font=\tiny] at ($(current page.south)+(0,3.1mm)$)
+      {\textcolor{gdeep!80!gcyan}{\gridfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\tiny] at ($(current page.south east)+(-\gridmargin,3.1mm)$)
+      {{\orbitron\textcolor{gcyan}{\insertframenumber}\textcolor{gdim}{\,/\,\inserttotalframenumber}}};
+  \end{tikzpicture}%
+  \vskip9.5mm}
+
+%% ------------------------------------------------------------- glow text
+\newcommand{\glow}[2][gcyan]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \foreach \o in {0.25,0.5,0.75} {
+      \node[inner sep=0pt,text=#1,opacity=0.18] at (\o pt,\o pt) {#2};
+      \node[inner sep=0pt,text=#1,opacity=0.18] at (-\o pt,-\o pt) {#2};}
+    \node[inner sep=0pt,text=gwhite] (t) at (0,0) {#2};
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- title slide
+%% A longer title (e.g. a translation) can renew \gridtitlesize.
+\newcommand{\gridtitlesize}{\fontsize{22}{26}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \node[anchor=west,inner sep=0pt] at ($(current page.west)+(\gridmargin,22mm)$)
+      {\parbox{0.64\paperwidth}{\raggedright
+        {\displayblack\gridtitlesize\selectfont\glow{\inserttitle}\par}
+        \vskip3mm{\color{gcyan}\large\insertsubtitle\par}}};
+    \node[anchor=north west,inner sep=0pt] at ($(current page.west)+(\gridmargin,10mm)$)
+      {\gridrule[0.40\paperwidth]};
+    \node[anchor=north west,inner sep=0pt,align=left] at ($(current page.west)+(\gridmargin,6.5mm)$)
+      {\color{gtext}\small\insertauthor\\[0.6mm]\color{gdim}\footnotesize\insertinstitute\\[0.6mm]
+       {\orbitron\scriptsize\color{gorange}\insertdate}};
+    \node[inner sep=0pt] at ($(current page.north east)+(-30mm,-24mm)$)
+      {\includegraphics[height=34mm]{figures/disc}};
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \gridsection{01}{Why}{the problem a report really is}
+\newcommand{\gridsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\gridground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt,text=gcyan,opacity=0.9]
+      at ($(current page.south west)+(\gridmargin,47mm)$)
+      {\displayblack\fontsize{80}{80}\selectfont #1};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.south west)+(\gridmargin,45mm)$)
+      {\parbox{0.62\paperwidth}{\raggedright
+        {\displayblack\fontsize{20}{24}\selectfont\glow{\MakeUppercase{#2}}\par}\vskip2mm
+        {\color{gcyan}\small #3 \textcolor{gorange}{▌}\par}}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+\newcommand{\gridclosing}[2]{%
+  {\renewcommand{\gridground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt] at ($(current page.north)+(0,-22mm)$)
+      {\includegraphics[height=28mm]{figures/disc}};
+    \node[inner sep=0pt,align=center,text width=0.86\paperwidth]
+      at ($(current page.center)+(0,-2mm)$)
+      {{\displayblack\fontsize{18}{24}\selectfont\glow{#1}\par}\vskip3mm
+       {\color{gcyan}\normalsize #2\par}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% -------------------------------------------------------------------- cards
+%% \begin{card}[accent]{TITLE} ... \end{card}: rounded, a light-line border,
+%% short bright traces at the top-left and bottom-right corners.
+\newtcolorbox{card}[2][gcyan]{enhanced, arc=1.2mm, boxrule=0.4pt,
+  colback=gpanel, opacityback=0.9, colframe=#1!60!gvoid,
+  left=2.2mm, right=2.2mm, top=1.6mm, bottom=1.4mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{gtext}, before skip=1mm, after skip=1mm,
+  overlay={%
+    \draw[#1,line width=2.4pt,opacity=0.22] ([xshift=1.2mm]frame.north west) -- ++(7mm,0);
+    \draw[#1,line width=0.7pt] ([xshift=1.2mm]frame.north west) -- ++(7mm,0);
+    \draw[#1,line width=2.4pt,opacity=0.22] ([xshift=-1.2mm]frame.south east) -- ++(-7mm,0);
+    \draw[#1,line width=0.7pt] ([xshift=-1.2mm]frame.south east) -- ++(-7mm,0);},
+  before upper={\if\relax\detokenize{#2}\relax\else
+    {\display\scriptsize\color{#1}\MakeUppercase{#2}\par}\vskip1mm\fi}}
+
+\newtcolorbox{terminal}[1][]{enhanced, arc=1.2mm, boxrule=0.4pt,
+  colback=black, opacityback=0.75, colframe=gcyan!45!gvoid,
+  left=2.4mm, right=2mm, top=4.6mm, bottom=1.6mm, boxsep=0pt,
+  fontupper=\ttfamily\footnotesize\color{gcyan},
+  overlay={%
+    \draw[gdeep] ([yshift=-3.2mm]frame.north west) -- ([yshift=-3.2mm]frame.north east);
+    \foreach \i in {0,1,2}
+      \draw[gcyan,line width=0.4pt] ([xshift=2.6mm+\i*2.8mm,yshift=-1.6mm]frame.north west) circle (0.7mm);
+    \node[anchor=east,font=\tiny\ttfamily,text=gdim]
+      at ([xshift=-2mm,yshift=-1.6mm]frame.north east) {#1};}}
+
+%% -------------------------------------------------------------------- chips
+\newcommand{\chipfill}[3][gvoid]{%
+  \tikz[baseline=(c.base)]\node[fill=#2,text=#1,rounded corners=0.6mm,inner xsep=2.2pt,
+    inner ysep=1.2pt,font=\orbitron\fontsize{5}{6}\selectfont] (c) {\strut #3};}
+\newcommand{\chipline}[2]{%
+  \tikz[baseline=(c.base)]\node[draw=#1,line width=0.4pt,text=#1,rounded corners=0.6mm,
+    inner xsep=2.2pt,inner ysep=1.2pt,font=\orbitron\fontsize{5}{6}\selectfont] (c) {\strut #2};}
+\newcommand{\human}{\chipfill{gorange}{HUMAN}}
+\newcommand{\agent}{\chipfill{gcyan}{AGENT}}
+\newcommand{\machine}{\chipline{gcyan}{MACHINE}}
+\newcommand{\gate}{\chipfill{ggreen}{GATE}}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{gdeep}
+\newcommand{\colhead}[1]{\leavevmode{\orbitron\fontsize{5.5}{7}\selectfont\color{gcyan}\MakeUppercase{#1}}}
+\newcommand{\colheadc}[2]{\leavevmode{\orbitron\fontsize{5.5}{7}\selectfont\color{#1}\MakeUppercase{#2}}}
+\newcommand{\gridrows}{\rowcolors{2}{gvoid}{gpanel}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{gtext!90}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\gridfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{gdim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{gwhite}{#1}}}
+\newcommand{\cy}[1]{\NoCaseChange{\textcolor{gcyan}{#1}}}
+\newcommand{\ora}[1]{\NoCaseChange{\textcolor{gorange}{#1}}}
+\newcommand{\gr}[1]{\NoCaseChange{\textcolor{ggreen}{#1}}}
+\newcommand{\bignum}[2][gcyan]{{\displayblack\fontsize{22}{24}\selectfont\color{#1}#2}}
+
+\mode<all>

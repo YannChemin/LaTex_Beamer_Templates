@@ -1,0 +1,17 @@
+// Example Graphviz diagram in the Gridline palette: rounded light boxes,
+// cyan for the system, orange for the human side, green for a passed gate.
+digraph flow {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.45, pad=0.05];
+  node  [shape=box, style="rounded,filled", fillcolor="#06121a", penwidth=1.4,
+         color="#6ff3ff", fontname="Rajdhani SemiBold", fontsize=14,
+         fontcolor="#cfeff7", margin="0.18,0.08"];
+  edge  [color="#6ff3ff", penwidth=1.3, arrowsize=0.7];
+
+  input [label=<<FONT FACE="Orbitron Bold" COLOR="#6ff3ff">INPUT</FONT><BR/>data, sources>];
+  proc  [label=<<FONT FACE="Orbitron Bold" COLOR="#6ff3ff">PROCESS</FONT><BR/>scripts, model>];
+  gate  [color="#7cffb2", label=<<FONT FACE="Orbitron Bold" COLOR="#7cffb2">GATE</FONT><BR/>make check>];
+  human [color="#ff7a1a", label=<<FONT FACE="Orbitron Bold" COLOR="#ff7a1a">HUMAN</FONT><BR/>reads, signs>];
+
+  input -> proc -> gate -> human;
+  human -> proc [color="#ff7a1a", style=dashed, constraint=false];
+}

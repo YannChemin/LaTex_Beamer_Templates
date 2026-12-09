@@ -1,0 +1,20 @@
+// Example Graphviz diagram in the neon city palette: a four-step loop,
+// square neon boxes, Orbitron headings.
+digraph loop {
+  graph [bgcolor="transparent", layout=circo, mindist=1.15, pad=0.05];
+  node  [shape=box, style="filled", fillcolor="#10121c", penwidth=1.8,
+         fontname="Rajdhani SemiBold", fontsize=14, fontcolor="#e6f1ff",
+         margin="0.2,0.1"];
+  edge  [penwidth=1.8, arrowsize=0.8, fontname="Rajdhani Bold", fontsize=12];
+
+  obs  [color="#00f0ff", label=<<FONT FACE="Orbitron Black" COLOR="#00f0ff">OBSERVE</FONT><BR/>data in>];
+  intp [color="#39ff88", label=<<FONT FACE="Orbitron Black" COLOR="#39ff88">INTERPRET</FONT><BR/>analysis, scripts>];
+  comm [color="#fcee0a", label=<<FONT FACE="Orbitron Black" COLOR="#fcee0a">COMMUNICATE</FONT><BR/>briefs, decks>];
+  corr [color="#ff2a6d", label=<<FONT FACE="Orbitron Black" COLOR="#ff2a6d">CORRECT</FONT><BR/>review, fixes>];
+
+  obs -> intp [color="#00f0ff"];
+  intp -> comm [color="#39ff88"];
+  comm -> corr [color="#fcee0a"];
+  corr -> obs [color="#ff2a6d", style=dashed];
+  corr -> intp [color="#ff2a6d", label=" revise ", fontcolor="#ff2a6d"];
+}

@@ -1,0 +1,214 @@
+%% Lecture template -- Grimdark look (gothic power-armour theme).
+%% Copy this folder to a new deck folder, rename nothing, and
+%% replace the example slides. Every slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% Titles are set in Cinzel (capitals only); they keep their case.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemegrimdark}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\gdfooterdeck}{DECK NAME}
+\renewcommand{\gdfooterclass}{FOR THE BRIEFING ROOM ONLY}
+\renewcommand{\gdkicker}{Briefing of the Watch}
+%% A long title can shrink: \renewcommand{\gdtitlesize}{\fontsize{19}{23}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue, audience}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{scroll}[Order of the day]
+    {\large State the question the deck answers, with the \textbf{key word} in
+    bold. The scroll carries the one message the room must keep.}
+  \end{scroll}
+  \vskip2mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{plate}{I. First option}
+      Chapter blue band: the default plate.
+    \end{plate}
+    \column{0.24\textwidth}
+    \begin{plate}{II. Second option}
+      Two or three lines per plate read best.
+    \end{plate}
+    \column{0.24\textwidth}
+    \begin{plate}[gdgreen!45!black]{III. Passed}
+      Green band: a check passed, the recommended path.
+    \end{plate}
+    \column{0.24\textwidth}
+    \begin{plate}[gdred!70!black]{Risk}
+      Blood red band: the risk, the human decision.
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Orders \& Plates}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{enumerate}
+      \item Enumerations count in Roman numerals.
+      \item Bullets are gold lozenges:
+        \begin{itemize}
+          \item sub-points take a bronze one;
+          \item \hl{bright gold}, \gold{gold}, \blood{blood red}, \gr{green}
+            and \dimtext{dim} for colour.
+        \end{itemize}
+      \item \alert{Alert} text is red.
+    \end{enumerate}
+    \vskip2mm
+    \gdinitial{A} blackletter initial opens a paragraph of plain text, set in
+    EB Garamond, the book face of the theme.
+    \column{0.48\textwidth}
+    \begin{sealedplate}{Sealed plate}
+      A plate with a wax seal: the decision taken, the figure that is final,
+      the item signed off. Use one per slide at most.
+    \end{sealedplate}
+    \begin{plate}[gdnavy]{}
+      A plate with an empty title has no band.
+      \hfill\bignum{63}
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Table}
+  \centering\small
+  \gdrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    First objective  & What the first row says, in one line          & 42 & \sanctioned\\
+    Second objective & Rows alternate the ground and the plate fill    & 27 & \pending\\
+    Main effort      & Column heads in gold Cinzel                     & 63 & \commander\\
+    Automated step   & An outlined tag marks the machine side          & 51 & \servitor\\
+    Losses           & A red tag for what failed or was dropped        & 12 & \purged\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Tags: \code{\textbackslash gdtag\{colour\}\{TEXT\}} filled,
+  \code{\textbackslash gdtagline\{colour\}\{TEXT\}} outlined;
+  \code{\textbackslash sanctioned}, \code{\textbackslash pending}, \code{\textbackslash purged},
+  \code{\textbackslash servitor}, \code{\textbackslash commander} are ready-made.}
+\end{frame}
+
+\gdsection{I}{Evidence}{what the data says, and where it comes from}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.64\textwidth}
+    \gdfig[0.62]{build/example_bars.pdf}
+    \column{0.32\textwidth}
+    \begin{plate}[gdbronze!60!black]{Main effort}
+      \bignum{63}\\[1mm]
+      units, the largest group. Every number on a slide traces to a CSV in
+      \code{data/}.
+    \end{plate}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\itshape\color{gddim}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \gdfig[0.42]{build/chain.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{plate}[gdnavy]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): gold edges,
+    green for a passed check, chapter blue for the decision, red dashes for the
+    way back. \commander{} reads and signs; \servitor{} runs the checks.
+  \end{plate}
+\end{frame}
+
+\gdsection{II}{Method}{how it was done, step by step}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Cogitator}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+\begin{cogitator}[bash]
+$ cp -r Grimdark \
+    ~/talks/20261209_topic
+$ cd ~/talks/20261209_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{cogitator}
+    \column{0.44\textwidth}
+    \begin{plate}{Commands}
+      A frame with a \code{cogitator} box needs \code{[fragile]}; the
+      environment starts at column one.
+    \end{plate}
+    \begin{plate}{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      gdstep/.style={draw=gdgold,line width=0.6pt,fill=gdplate,text=gdbone,
+        minimum height=12mm,text width=21mm,align=center,font=\small,
+        chamfered rectangle,chamfered rectangle xsep=2mm},
+      arr/.style={-{Latex[length=2mm]},gdgold,line width=0.8pt}]
+    \node[gdstep] (a) {\display\scriptsize\color{gdbright}Survey\\[0.5mm]\normalfont gather};
+    \node[gdstep,right=8mm of a] (b) {\display\scriptsize\color{gdbright}Plan\\[0.5mm]\normalfont model};
+    \node[gdstep,right=8mm of b,draw=gdgreen] (c) {\display\scriptsize\color{gdgreen}Inspect\\[0.5mm]\normalfont check};
+    \node[gdstep,right=8mm of c,fill=gdblue] (d) {\display\scriptsize\color{gdbright}Decide\\[0.5mm]\normalfont sign};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr,gdred,dashed] (d.south) -- ++(0,-6mm) -| (b.south)
+      node[pos=0.25,below,font=\footnotesize\itshape,text=gdred!80!gdbone] {returned for revision};
+    \pic[scale=0.4] at ($(d.north east)+(-1mm,1mm)$) {gdseal};
+  \end{tikzpicture}
+  \vskip6mm
+  \raggedright\footnotesize\dimtext{The \code{gdemblem} and \code{gdseal} pics
+  are TikZ, so they go on any drawing: \code{\textbackslash pic[scale=0.4] at (x,y) \{gdseal\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{plate}{What we found}
+      One line per finding, each with its number.
+    \end{plate}
+    \column{0.31\textwidth}
+    \begin{plate}[gdgreen!45!black]{What we recommend}
+      The decision asked of the room.
+    \end{plate}
+    \column{0.31\textwidth}
+    \begin{plate}[gdred!70!black]{What remains open}
+      Risks, unknowns, the next check.
+    \end{plate}
+  \end{columns}
+  \vskip3mm
+  \begin{scroll}
+    The one sentence the room should repeat when the briefing is over.
+  \end{scroll}
+\end{frame}
+
+\gdclosing{The Briefing Is Ended.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}

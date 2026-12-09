@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (sepia), key (tomato), pass (herb), water (slime)
+item,value,group
+Gathered,42,base
+Prepared,27,base
+Main course,63,key
+Tasted,51,pass
+Broth left,18,water

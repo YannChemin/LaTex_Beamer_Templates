@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the Grimdark palette: chamfer-free plates in
+// gunmetal with gold edges, chapter blue for the main line, green for a
+// passed check, red for the way back.
+digraph chain {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.45, pad=0.05];
+  node  [shape=box, style="filled", fillcolor="#1a1e24", penwidth=1.3,
+         color="#c9a33a", fontname="EB Garamond Medium", fontsize=15,
+         fontcolor="#e6dcc3", margin="0.18,0.08"];
+  edge  [color="#c9a33a", penwidth=1.3, arrowsize=0.7];
+
+  scout  [label=<<FONT FACE="Cinzel Bold" COLOR="#ebcb73">Survey</FONT><BR/>data, sources>];
+  plan   [label=<<FONT FACE="Cinzel Bold" COLOR="#ebcb73">Plan</FONT><BR/>scripts, model>];
+  check  [color="#74d86e", label=<<FONT FACE="Cinzel Bold" COLOR="#74d86e">Inspect</FONT><BR/>make check>];
+  decide [fillcolor="#22448f", label=<<FONT FACE="Cinzel Bold" COLOR="#ebcb73">Decide</FONT><BR/>reads, signs>];
+
+  scout -> plan -> check -> decide;
+  decide -> plan [color="#b3221e", style=dashed, constraint=false];
+}

@@ -1,0 +1,207 @@
+%% Lecture template -- CyberPunk look (neon city theme).
+%% Copy this folder to a new deck folder and replace the example
+%% slides. Every slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% Frame titles go through \MakeUppercase in Orbitron: wrap colour helpers in
+%% the provided macros (\hl, \cy, ...), which are shielded from it.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemecyberpunk}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+
+%% Brand hooks: the defaults are a placeholder brand. For yours, put its
+%% logos in figures/ and renew the hooks, e.g.
+%%   \renewcommand{\cplogo}{figures/my_logo}
+%%   \renewcommand{\cpwordmark}{figures/my_wordmark_white}
+%%   \colorlet{cpband1}{nccyan} ... \colorlet{cpband4}{ncmagenta}
+\renewcommand{\cpfooterbrand}{BRAND}
+\renewcommand{\cpfooterdeck}{DECK NAME v1.0}
+\renewcommand{\cpfooterclass}{CONFIDENTIAL \textendash{} INTERNAL}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Organisation \textperiodcentered{} occasion \textperiodcentered{} venue}
+\date{8 DECEMBER 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The question in one line}
+  \begin{card}[nctext]{}
+    {\large State the question the deck answers, with the \hl{key word} in yellow,
+    the \mg{risk} in magenta, the \cy{system side} in cyan and the \gr{good news}
+    in green.}
+  \end{card}
+  \vskip3mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{card}{01 / Yellow}
+      The default accent: the key point.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}[nccyan]{02 / Cyan}
+      System, data, infrastructure.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}[ncgreen]{03 / Green}
+      Done, in use, passed.
+    \end{card}
+    \column{0.24\textwidth}
+    \begin{card}[ncmagenta]{04 / Magenta}
+      Risk, blocker, confidential.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\newcommand{\statushead}{\colhead{Item} & \colhead{Role} & \colhead{Licence} & \colhead{Status} \\ \midrule}
+\newenvironment{statustable}
+  {\scriptsize\renewcommand{\arraystretch}{1.18}\cprows
+   \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} X >{\raggedright\arraybackslash\leavevmode\color{ncdim}}p{0.15\linewidth} >{\raggedright\arraybackslash}p{0.15\linewidth}@{}}\statushead}
+  {\bottomrule\endtabularx}
+
+\begin{frame}{A status table}
+  \begin{statustable}
+    \repo{org/first-repo} & What it does for us, in one line & Apache-2.0 & \inuse{} \dimtext{where} \\
+    \repo{org/second-repo} & Rows alternate between void and panel & MIT & \adopt \\
+    \repo{org/third-repo} & \cpsym{→} arrows and signs come from DejaVu & BSD-3 & \watch \\
+    \repo{org/fourth-repo} & Kept for reference, not maintained & GPL-3.0 & \dormant \\
+    Open dataset & Licence tiers as chips & CC-BY & \tgreen \\
+    Restricted dataset & Use only after review \unverified & custom & \tamber \\
+    Closed dataset & Not usable & proprietary & \tred \\
+  \end{statustable}
+  \vskip1.5mm
+  {\scriptsize\dimtext{Protocol chips:} \pdone{} \pprog{} \pexists{} \ptodo}
+\end{frame}
+
+%% ============================================================================
+\cpsection{01}{Evidence}{evidence --figures --diagrams}
+
+\begin{frame}{A data figure with a stat card}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.60\textwidth}
+    \cpfig[0.66]{build/example_bars}
+    \column{0.37\textwidth}
+    \begin{card}{The shape of it}
+      \bignum{63}\par\dimtext{the largest value, option C}\par\vskip1.5mm
+      \bignum[ncgreen]{51}\par\dimtext{checked}\par\vskip1.5mm
+      \bignum[ncmagenta]{12}\par\dimtext{at risk}
+    \end{card}
+  \end{columns}
+  {\footnotesize\dimtext{\repo{data/example.csv}, drawn by \repo{scripts/make\_figures.py}
+  in the theme colours.}}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Graphviz diagram}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.52\textwidth}
+    \centering
+    \cpfig[0.70]{build/loop}
+    \column{0.44\textwidth}
+    \begin{card}[nccyan]{Source}
+      \repo{diagrams/loop.dot}; Graphviz finds the bundled fonts through
+      \repo{diagrams/fonts.conf}.
+    \end{card}
+    \begin{card}[ncgreen]{Build}
+      \repo{make} renders every \repo{diagrams/*.dot} to \repo{build/*.pdf}.
+    \end{card}
+    \begin{card}[ncmagenta]{Rule}
+      One colour per role, the same on every slide.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ============================================================================
+\cpsection{02}{Method}{method --terminal --board}
+
+\begin{frame}{Commands in a terminal card}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.54\textwidth}
+    \begin{terminal}[host]
+\textcolor{ncdim}{\# a comment line in dim}\\
+make\\
+make check\\[1mm]
+\textcolor{ncdim}{\# long lines break with a backslash}\\
+python3 scripts/make\_figures.py \textbackslash\\
+\ \ --verbose
+    \end{terminal}
+    \column{0.42\textwidth}
+    \begin{card}[ncgreen]{Why it works}
+      Plain \repo{\textbackslash\textbackslash} line breaks; escape \repo{\_},
+      \repo{\%}, \repo{\#} and \repo{\textasciitilde}.
+    \end{card}
+    \begin{card}[ncamber]{Watch}
+      Amber is for warnings and open questions.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A status board drawn in TikZ}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.30\textwidth}
+    \begin{card}{Entries tracked}
+      \bignum{20}\par\vskip1mm
+      \inuse{} \bignum[ncgreen]{7}\par
+      \adopt{} \bignum[ncyellow]{6}\par
+      \watch{} \bignum[nccyan]{5}\par
+      \dormant{} \bignum[ncdim]{2}
+    \end{card}
+    \column{0.66\textwidth}
+    \centering
+    \begin{tikzpicture}[x=4.5mm,y=7.5mm]
+      \foreach \name/\u/\a/\w/\d [count=\i] in {Layer one/3/1/1/0, Layer two/2/2/1/1,
+          Layer three/1/2/2/0, Layer four/1/1/1/1} {
+        \node[anchor=east,font=\footnotesize,text=nctext] at (-0.4,-\i) {\name};
+        \fill[ncgreen] (0,-\i-0.28) rectangle ++(\u,0.56);
+        \fill[ncyellow] (\u,-\i-0.28) rectangle ++(\a,0.56);
+        \draw[nccyan,line width=0.6pt] (\u+\a,-\i-0.25) rectangle ++(\w,0.5);
+        \draw[ncdim,line width=0.6pt] (\u+\a+\w,-\i-0.25) rectangle ++(\d,0.5);
+        \pgfmathtruncatemacro{\t}{\u+\a+\w+\d}
+        \node[anchor=west,font=\orbitron\scriptsize,text=ncdim] at (\u+\a+\w+\d+0.3,-\i) {\t};
+      }
+      \draw[ncdim!50] (0,-0.5) -- (0,-4.5);
+    \end{tikzpicture}
+    \par\vskip1mm{\tiny\dimtext{In a real deck, compute these counts from the
+    source document with a script (see \repo{scripts/}) rather than typing them.}}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{card}{First point}
+      \begin{itemize}
+        \item Bullets are yellow squares.
+        \item Two to four per card.
+      \end{itemize}
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[nccyan]{Second point}
+      \begin{enumerate}
+        \item Numbers in Orbitron.
+        \item Short lines.
+      \end{enumerate}
+    \end{card}
+    \column{0.32\textwidth}
+    \begin{card}[ncmagenta]{Third point}
+      An open question, with who answers it and by when.
+    \end{card}
+  \end{columns}
+\end{frame}
+
+\cpclosing{END OF TRANSMISSION.}{First message \textperiodcentered{} second message \textperiodcentered{} third message}
+
+\end{document}

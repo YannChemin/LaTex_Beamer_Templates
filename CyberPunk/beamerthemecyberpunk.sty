@@ -1,0 +1,324 @@
+%% beamerthemecyberpunk -- neon city slide theme (cyberpunk look).
+%%
+%% Own theme file, brand rule under every title, confidentiality footer,
+%% bounded figures, `make check` gate. The look is a neon city palette: void
+%% ground, acid yellow, neon cyan, magenta, square cards with a notch,
+%% Orbitron and Rajdhani, CRT scanlines, glitch.
+%%
+%% Brand hooks (renew them in the deck preamble):
+%%   \cplogo         emblem on the title, divider and closing slides
+%%   \cpwordmark     wordmark top left of the title slide
+%%   \cpfooterbrand  first word of the footer
+%%   \cpfooterdeck   deck name in the footer
+%%   \cpfooterclass  confidentiality line (footer centre, title, closing)
+%%   cpband1..4      the four colours of the band rule under every title
+%% The defaults are a placeholder brand (figures/logo_disc, figures/
+%% wordmark_white, drawn by scripts/make_brand.py) and four neon bands.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts are bundled in fonts/ (SIL OFL).
+%%
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemecyberpunk}[2026/12/08 neon city cyberpunk]
+
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,fadings,shapes.geometric}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{colortbl}
+\RequirePackage{array}
+
+%% ------------------------------------------------------------------ colours
+%% Neon city colour tokens.
+\definecolor{ncvoid}{HTML}{07080E}
+\definecolor{ncpanel}{HTML}{10121C}
+\definecolor{ncyellow}{HTML}{FCEE0A}
+\definecolor{nccyan}{HTML}{00F0FF}
+\definecolor{ncmagenta}{HTML}{FF2A6D}
+\definecolor{ncred}{HTML}{FF003C}
+\definecolor{ncgreen}{HTML}{39FF88}
+\definecolor{nctext}{HTML}{E6F1FF}
+\definecolor{ncdim}{HTML}{7A86A8}
+\definecolor{ncamber}{HTML}{FFB020}
+%% The band rule, left to right: set them to the four colours of a brand.
+\colorlet{cpband1}{ncgreen}
+\colorlet{cpband2}{ncyellow}
+\colorlet{cpband3}{ncdim}
+\colorlet{cpband4}{nccyan}
+
+\setbeamercolor{normal text}{fg=nctext,bg=ncvoid}
+\setbeamercolor{background canvas}{bg=ncvoid}
+\setbeamercolor{frametitle}{fg=nctext}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{structure}{fg=nccyan}
+\setbeamercolor{alerted text}{fg=ncmagenta}
+\setbeamercolor{example text}{fg=ncgreen}
+\setbeamercolor{footline}{fg=ncdim}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\cpfontpath}{fonts/}
+\setsansfont{Rajdhani}[
+  Path=\cpfontpath,
+  UprightFont=Rajdhani-SemiBold.ttf,
+  BoldFont=Rajdhani-Bold.ttf,
+  ItalicFont=Rajdhani-SemiBold.ttf, ItalicFeatures={FakeSlant=0.16},
+  BoldItalicFont=Rajdhani-Bold.ttf, BoldItalicFeatures={FakeSlant=0.16}]
+\renewcommand{\familydefault}{\sfdefault}
+\newfontfamily\orbitron{Orbitron}[
+  Path=\cpfontpath, UprightFont=Orbitron-Bold.ttf, BoldFont=Orbitron-Black.ttf]
+\setmonofont{FiraMono-Regular.otf}[Scale=0.86, BoldFont=FiraMono-Bold.otf]
+%% Rajdhani and Orbitron lack arrows, superscripts and a few signs.
+\newfontfamily\cpsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\cpsym}[1]{{\cpsymfont#1}}
+%% Orbitron has no section sign: \S always comes from Rajdhani.
+\renewcommand{\S}{{\sffamily\char"00A7}}
+\newunicodechar{→}{\cpsym{→}}
+\newunicodechar{←}{\cpsym{←}}
+\newunicodechar{↔}{\cpsym{↔}}
+\newunicodechar{²}{\cpsym{²}}
+\newunicodechar{⚠}{\cpsym{⚠}}
+\newunicodechar{✓}{\cpsym{✓}}
+\newunicodechar{▌}{\cpsym{▌}}
+
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+%% Orbitron with wide tracking, the display face.
+\newcommand{\display}{\orbitron\addfontfeatures{LetterSpace=6}}
+\newcommand{\displayblack}{\orbitron\bfseries\addfontfeatures{LetterSpace=4}}
+
+%% ------------------------------------------------------------ brand hooks
+\newcommand{\cplogo}{figures/logo_disc}
+\newcommand{\cpwordmark}{figures/wordmark_white}
+\newcommand{\cpfooterbrand}{BRAND}
+
+%% ------------------------------------------------------------- no furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\cpmargin}
+\setlength{\cpmargin}{9mm}
+\setbeamersize{text margin left=\cpmargin, text margin right=\cpmargin}
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.3ex}{\tikz\fill[ncyellow] (0,0) rectangle (1.3mm,1.3mm);}}
+\setbeamertemplate{itemize subitem}{\textcolor{nccyan}{\cpsym{›}}}
+\setbeamertemplate{enumerate item}{%
+  \textcolor{ncyellow}{\orbitron\footnotesize\insertenumlabel}}
+\setbeamertemplate{caption}{\insertcaption}
+\setlength{\leftmargini}{1.2em}
+
+%% ------------------------------------------------------- ground and scanlines
+%% figures/bg_*.png come from scripts/make_brand.py.
+\newcommand{\cpground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\cpground}}
+
+%% --------------------------------------------------------- the band rule
+%% Four bands of unequal width. One length sets its thickness everywhere; a wide faint copy under it is the glow.
+\newlength{\cprulethickness}
+\setlength{\cprulethickness}{0.6mm}
+\newcommand{\cpbandrule}[1][\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \foreach \c/\a/\b in {cpband1/0/0.34, cpband2/0.34/0.62,
+                          cpband3/0.62/0.74, cpband4/0.74/1} {
+      \fill[\c,opacity=0.22] (\a,-0.9mm) rectangle (\b,0.9mm+\cprulethickness);
+      \fill[\c] (\a,0) rectangle (\b,\cprulethickness);
+    }
+  \end{tikzpicture}}
+
+%% -------------------------------------------------------------- frame title
+%% Upper-case Orbitron with a yellow notch at the left edge, the band rule
+%% full bleed below it (pinned to the page).
+\setbeamertemplate{frametitle}{%
+  \vskip1.2mm%
+  \parbox{\dimexpr\paperwidth-2\cpmargin\relax}{%
+    \raggedright\display\large\color{nctext}%
+    \MakeUppercase{\insertframetitle}\par}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[ncyellow] ($(current page.west |- 0,0)+(0,5.4mm)$)
+      rectangle ++(3.2mm,-4.2mm);
+    \node[anchor=north west,inner sep=0pt] at ($(current page.west |- 0,0)+(0,-1.3mm)$)
+      {\cpbandrule};
+  \end{tikzpicture}%
+  \vskip0.6mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% Left: wordmark and section. Centre: confidentiality. Right: NN / TT.
+%% A thin progress bar above it (cyan up to this slide, a yellow tick).
+\newcommand{\cpfooterclass}{CONFIDENTIAL \textendash{} INTERNAL ENGINEERING}
+\newcommand{\cpfooterdeck}{DECK NAME}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\cpprog}{%
+      \insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\cpmargin,6.4mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\cpmargin,6.4mm)$);
+    \draw[ncdim!45,line width=0.3pt] (bl) -- (br);
+    \draw[nccyan,line width=0.9pt] (bl) -- ($(bl)!\cpprog!(br)$);
+    \fill[ncyellow] ($(bl)!\cpprog!(br)+(-0.5mm,-0.8mm)$) rectangle ++(1mm,1.6mm);
+    \node[anchor=west,inner sep=0pt,font=\tiny] at ($(current page.south west)+(\cpmargin,3mm)$)
+      {{\orbitron\textcolor{nctext}{\cpfooterbrand}}\textcolor{ncyellow}{//}%
+       \textcolor{ncdim}{\cpfooterdeck\enspace\cpsym{›}\enspace\insertsectionhead}};
+    \node[inner sep=0pt,font=\tiny] at ($(current page.south)+(0,3mm)$)
+      {\textcolor{ncmagenta}{\cpfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\tiny] at ($(current page.south east)+(-\cpmargin,3mm)$)
+      {{\orbitron\textcolor{ncyellow}{\insertframenumber}%
+        \textcolor{ncdim}{\,/\,\inserttotalframenumber}}};
+  \end{tikzpicture}%
+  \vskip9.5mm}
+
+%% ------------------------------------------------------------ glitch text
+%% The glitch effect: red and cyan ghosts either side.
+\newcommand{\glitch}[2][0.9pt]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \node[inner sep=0pt,text=ncred,opacity=0.75] at (-#1,0) {#2};
+    \node[inner sep=0pt,text=nccyan,opacity=0.75] at (#1,0) {#2};
+    \node[inner sep=0pt,text=white] (t) at (0,0) {#2};
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- title slide
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \fill[nccyan,opacity=0.10,path fading=circle with fuzzy edge 20 percent]
+      ($(current page.east)+(-28mm,16mm)$) circle (24mm);
+    \node[inner sep=0pt] at ($(current page.east)+(-28mm,16mm)$)
+      {\includegraphics[height=30mm]{\cplogo}};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.north west)+(\cpmargin,-8mm)$)
+      {\includegraphics[height=6mm]{\cpwordmark}};
+    \fill[ncyellow] ($(current page.north west)+(0,-8mm)$) rectangle ++(3.2mm,-6mm);
+    \node[anchor=west,inner sep=0pt]
+      at ($(current page.west)+(\cpmargin,10mm)$)
+      {\parbox{0.60\paperwidth}{\raggedright
+        {\displayblack\fontsize{20}{24}\selectfont\glitch[1pt]{\inserttitle}\par}
+        \vskip3mm
+        {\color{nccyan}\large\insertsubtitle\par}}};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.west)+(\cpmargin,-6mm)$) {\cpbandrule[0.42\paperwidth]};
+    \node[anchor=north west,inner sep=0pt,align=left]
+      at ($(current page.west)+(\cpmargin,-10mm)$)
+      {\color{nctext}\small\insertauthor\\[0.6mm]
+       \color{ncdim}\footnotesize\insertinstitute\\[0.6mm]
+       {\orbitron\scriptsize\color{ncyellow}\insertdate}};
+    \node[anchor=south,inner sep=0pt,font=\tiny]
+      at ($(current page.south)+(0,3mm)$) {\textcolor{ncmagenta}{\cpfooterclass}};
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \cpsection{03}{Evidence}{evidence.figures --all}
+%% Opens a beamer \section too (footer, bookmarks). No slide number used.
+\newcommand{\cpsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\cpground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt,text=ncyellow]
+      at ($(current page.south west)+(\cpmargin,13mm)$)
+      {\displayblack\fontsize{96}{96}\selectfont #1};
+    \node[anchor=west,inner sep=0pt]
+      at ($(current page.west)+(\cpmargin,14mm)$)
+      {\parbox{0.8\paperwidth}{\raggedright
+        {\color{nccyan}\ttfamily\small > load #3 \textcolor{ncyellow}{▌}\par}\vskip3mm
+        {\displayblack\fontsize{20}{24}\selectfont\glitch{\MakeUppercase{#2}}\par}}};
+    \node[anchor=north west,inner sep=0pt]
+      at ($(current page.west)+(\cpmargin,1mm)$) {\cpbandrule[0.42\paperwidth]};
+    \node[anchor=north east,inner sep=0pt]
+      at ($(current page.north east)+(-\cpmargin,-8mm)$)
+      {\includegraphics[height=12mm]{\cplogo}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+\newcommand{\cpclosing}[2]{%
+  {\renewcommand{\cpground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt] at ($(current page.north)+(0,-26mm)$)
+      {\includegraphics[height=26mm]{\cplogo}};
+    \node[inner sep=0pt,align=center,text width=0.86\paperwidth]
+      at ($(current page.center)+(0,-6mm)$)
+      {{\displayblack\fontsize{18}{24}\selectfont\glitch{#1}\par}\vskip3mm
+       {\color{nccyan}\normalsize #2\par}};
+    \node[inner sep=0pt] at ($(current page.center)+(0,-19mm)$)
+      {\cpbandrule[0.42\paperwidth]};
+    \node[anchor=south,inner sep=0pt,font=\tiny]
+      at ($(current page.south)+(0,3mm)$) {\textcolor{ncmagenta}{\cpfooterclass}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% -------------------------------------------------------------------- cards
+%% \begin{card}[accent]{TITLE} ... \end{card}: square, hairline in the accent,
+%% a notch top left, title in Orbitron. Accent defaults to yellow.
+\newtcolorbox{card}[2][ncyellow]{enhanced, sharp corners, boxrule=0.4pt,
+  colback=ncpanel, opacityback=0.88, colframe=#1!55!ncvoid,
+  left=2.2mm, right=2.2mm, top=1.6mm, bottom=1.4mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{nctext}, before skip=1mm, after skip=1mm,
+  overlay={\fill[#1] (frame.north west) -- ++(3.2mm,0) -- ++(-3.2mm,-3.2mm) -- cycle;},
+  before upper={\if\relax\detokenize{#2}\relax\else
+    {\display\scriptsize\color{#1}\MakeUppercase{#2}\par}\vskip1mm\fi}}
+
+%% A terminal card for code and commands.
+\newtcolorbox{terminal}[1][]{enhanced, sharp corners, boxrule=0.4pt,
+  colback=black, opacityback=0.7, colframe=nccyan!50!ncvoid,
+  left=2.4mm, right=2mm, top=4.6mm, bottom=1.6mm, boxsep=0pt,
+  fontupper=\ttfamily\footnotesize\color{nccyan},
+  overlay={%
+    \fill[nccyan!18!ncvoid] (frame.north west) rectangle ([yshift=-3.2mm]frame.north east);
+    \foreach \i/\c in {0/ncred,1/ncyellow,2/ncgreen}
+      \fill[\c] ([xshift=2.4mm+\i*2.6mm,yshift=-1.6mm]frame.north west) circle (0.65mm);
+    \node[anchor=east,font=\tiny\ttfamily,text=ncdim]
+      at ([xshift=-2mm,yshift=-1.6mm]frame.north east) {#1};}}
+
+%% -------------------------------------------------------------------- chips
+\newcommand{\chipfill}[3][black]{%
+  \tikz[baseline=(c.base)]\node[fill=#2,text=#1,inner xsep=2pt,inner ysep=1.2pt,
+    font=\orbitron\fontsize{5}{6}\selectfont] (c) {\strut #3};}
+\newcommand{\chipline}[2]{%
+  \tikz[baseline=(c.base)]\node[draw=#1,line width=0.4pt,text=#1,inner xsep=2pt,
+    inner ysep=1.2pt,font=\orbitron\fontsize{5}{6}\selectfont] (c) {\strut #2};}
+%% Status chips (rename or add to suit the deck).
+\newcommand{\inuse}{\chipfill{ncgreen}{IN USE}}
+\newcommand{\adopt}{\chipfill{ncyellow}{ADOPT}}
+\newcommand{\watch}{\chipline{nccyan}{WATCH}}
+\newcommand{\dormant}{\chipline{ncdim}{DORMANT}}
+\newcommand{\unverified}{\textcolor{ncmagenta}{\cpsym{⚠}}}
+%% Licence tiers.
+\newcommand{\tgreen}{\chipfill{ncgreen}{GREEN}}
+\newcommand{\tamber}{\chipfill{ncamber}{AMBER}}
+\newcommand{\tred}{\chipfill[white]{ncred}{RED}}
+%% Document state.
+\newcommand{\pdone}{\chipfill{ncgreen}{DONE}}
+\newcommand{\pprog}{\chipfill{ncyellow}{IN PROGRESS}}
+\newcommand{\pexists}{\chipline{nccyan}{EXISTS}}
+\newcommand{\ptodo}{\chipline{ncmagenta}{TO WRITE}}
+
+%% ------------------------------------------------------------------- tables
+%% Header row in small Orbitron cyan; rows alternate with a faint panel.
+\arrayrulecolor{nccyan!45!ncvoid}
+\newcommand{\colhead}[1]{\leavevmode{\orbitron\fontsize{5.5}{7}\selectfont\color{nccyan}\MakeUppercase{#1}}}
+\newcommand{\cprows}{\rowcolors{2}{ncvoid}{ncpanel}}
+\newcommand{\repo}[1]{\leavevmode{\ttfamily\color{nctext!85}#1}}
+
+%% ------------------------------------------------------------- conveniences
+%% The colour helpers are shielded from \MakeUppercase (titles are upper
+%% case), which would otherwise upper-case the colour names too.
+%% \cpfig[<height fraction>]{file}: bounded on both axes.
+\newcommand{\cpfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{ncdim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{ncyellow}{#1}}}
+\newcommand{\cy}[1]{\NoCaseChange{\textcolor{nccyan}{#1}}}
+\newcommand{\mg}[1]{\NoCaseChange{\textcolor{ncmagenta}{#1}}}
+\newcommand{\gr}[1]{\NoCaseChange{\textcolor{ncgreen}{#1}}}
+%% A large figure for a stat tile.
+\newcommand{\bignum}[2][ncyellow]{{\displayblack\fontsize{22}{24}\selectfont\color{#1}#2}}
+
+\mode<all>

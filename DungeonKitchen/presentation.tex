@@ -1,0 +1,233 @@
+%% Lecture template -- DungeonKitchen look (field-kitchen journal theme).
+%% Copy this folder, rename nothing, and replace the example slides. Every
+%% slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemedungeonkitchen}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\dkfooterdeck}{Deck name}
+\renewcommand{\dkfooterclass}{field notes, not for the guild}
+\renewcommand{\dkkicker}{From the field kitchen}
+%% A long title can shrink: \renewcommand{\dktitlesize}{\fontsize{22}{26}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue, audience}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{recipe}[dksepia]{Today's question}
+    {\large State the question the deck answers, with the \hl{key word} in
+    tomato. One card, one message.}
+  \end{recipe}
+  \vskip2mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.24\textwidth}
+    \begin{recipe}{1. First option}
+      Tomato tab: the default card.
+    \end{recipe}
+    \column{0.24\textwidth}
+    \begin{recipe}[dkslime]{2. Second option}
+      Slime blue: the system side.
+    \end{recipe}
+    \column{0.24\textwidth}
+    \begin{recipe}[dkherb]{3. Passed}
+      Herb green: a check passed, the recommended path.
+    \end{recipe}
+    \column{0.24\textwidth}
+    \begin{recipe}[dkochre]{Watch out}
+      Ochre: a warning, a risk to weigh.
+    \end{recipe}
+  \end{columns}
+  \begin{bubble}
+    Speech bubbles carry a remark from the floor: what a reader would ask here.
+  \end{bubble}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Recipe Card}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.40\textwidth}
+    \begin{recipe}{Ingredients}
+      \ingredient{Source data}{3 files}
+      \ingredient{Processing scripts}{2}
+      \ingredient{Reference values}{1 table}
+      \ingredient{Patience}{to taste}
+    \end{recipe}
+    \begin{recipe}[dkslime]{Field notes}
+      \dkstat{Effort}{2}
+      \dkstat{Risk}{4}
+      \dkstat{Reward}{5}
+    \end{recipe}
+    \column{0.56\textwidth}
+    \begin{enumerate}
+      \item Enumerations are numbers in inked circles.
+      \item Bullets are beans:
+        \begin{itemize}
+          \item sub-points are leaves;
+          \item \hl{tomato}, \herb{herb}, \broth{broth}, \slime{slime}
+            and \dimtext{dim} for colour.
+        \end{itemize}
+      \item \alert{Alert} text is tomato.
+    \end{enumerate}
+    \vskip2mm
+    \scribble{A hand-lettered note in the margin, for asides.}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Table}
+  \centering\small
+  \dkrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    Gathered    & What the first row says, in one line         & 42 & \cooked\\
+    Prepared    & Rows alternate two tones of paper             & 27 & \raw\\
+    Main course & Column heads in hand lettering                & 63 & \tasty\\
+    Broth left  & A risk, or what failed                        & 18 & \poison\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Stamps: \code{\textbackslash dkstamp[colour]\{TEXT\}};
+  \code{\textbackslash tasty}, \code{\textbackslash cooked}, \code{\textbackslash raw},
+  \code{\textbackslash poison} are ready-made.}
+\end{frame}
+
+\dksection{1}{Evidence}{what the data says, and where it comes from}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+    \dkfig[0.62]{build/example_bars.pdf}
+    \column{0.34\textwidth}
+    \begin{recipe}[dkherb]{Main course}
+      \bignum{63}\\[1mm]
+      portions, the largest group. Every number on a slide traces to a CSV
+      in \code{data/}.
+    \end{recipe}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\itshape\color{dksepia}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Balance of the Meal}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.44\textwidth}
+    \centering
+    \dkbalance[15mm]{0.8,0.55,0.9,0.4,0.7}{Protein,Fat,Carbs,Vitamins,Minerals}
+    \column{0.52\textwidth}
+    \begin{recipe}[dksepia]{Five scores}
+      \code{\textbackslash dkbalance\{v1,...,v5\}\{l1,...,l5\}} draws any five
+      scores between 0 and 1: cost, time, risk, quality, effort, or what the
+      dish gave the party.
+    \end{recipe}
+    \begin{bubble}[right]
+      Close a section with its balance chart.
+    \end{bubble}
+  \end{columns}
+\end{frame}
+
+\dksection{2}{Method}{how it was cooked, step by step}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \dkfig[0.4]{build/recipe.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{recipe}[dksepia]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): ink edges,
+    green for a passed tasting, tomato for the decision, blue dashes for the
+    way back.
+  \end{recipe}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Chalkboard}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.54\textwidth}
+\begin{slate}[bash]
+$ cp -r DungeonKitchen ~/talks/2026_topic
+$ cd ~/talks/2026_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{slate}
+    \column{0.42\textwidth}
+    \begin{recipe}{Commands}
+      A frame with a \code{slate} needs \code{[fragile]}; the environment
+      starts at column one.
+    \end{recipe}
+    \begin{recipe}[dkslime]{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{recipe}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      dkstep/.style={ink,fill=dkcard,text=dkink,minimum height=12mm,
+        text width=21mm,align=center,font=\small},
+      arr/.style={inkarrow}]
+    \node[dkstep] (a) {{\hand\color{dksepia}Gather}\\[0.5mm]forage};
+    \node[dkstep,right=9mm of a] (b) {{\hand\color{dksepia}Prepare}\\[0.5mm]clean, cut};
+    \node[dkstep,right=9mm of b,ink=dkherb] (c) {{\hand\color{dkherb}Taste}\\[0.5mm]check};
+    \node[dkstep,right=9mm of c,fill=dktomato,text=dkcard] (d) {{\hand Serve}\\[0.5mm]decide};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[inkarrow=dkslime,dashed] (c.south) -- ++(0,-6mm) -| (b.south)
+      node[pos=0.25,below,font=\hand\footnotesize,text=dkslime] {too salty, again};
+    \pic[scale=0.35] at ($(d.north)+(0,1.5mm)$) {dkpot};
+  \end{tikzpicture}
+  \vskip5mm
+  \raggedright\footnotesize\dimtext{The \code{dkpot}, \code{dkflame} and
+  \code{dkstairs} pics are TikZ, so they go on any drawing:
+  \code{\textbackslash pic[scale=0.35] at (x,y) \{dkpot\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{recipe}[dksepia]{What we found}
+      One line per finding, each with its number.
+    \end{recipe}
+    \column{0.31\textwidth}
+    \begin{recipe}[dkherb]{What we recommend}
+      The decision asked of the room.
+    \end{recipe}
+    \column{0.31\textwidth}
+    \begin{recipe}[dkochre]{What remains open}
+      Risks, unknowns, the next check.
+    \end{recipe}
+  \end{columns}
+  \vskip2mm
+  \begin{bubble}
+    The one sentence the room should repeat on the way out.
+  \end{bubble}
+\end{frame}
+
+\dkclosing{Time to Eat.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}
