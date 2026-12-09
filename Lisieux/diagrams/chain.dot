@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the Lisieux palette: cream panels with
+// Carmelite brown edges, rose for the key step, dawn blue for the check,
+// crimson dashes for the way back.
+digraph chain {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.5, pad=0.05];
+  node  [shape=box, style="rounded,filled", fillcolor="#fbf7ee", penwidth=1.3,
+         color="#6b4a35", fontname="EB Garamond Medium", fontsize=16,
+         fontcolor="#3b2b22", margin="0.2,0.08"];
+  edge  [color="#6b4a35", penwidth=1.1, arrowsize=0.7];
+
+  sow    [label=<<FONT FACE="IM FELL French Canon" COLOR="#6b4a35">Sow</FONT><BR/>data, sources>];
+  tend   [label=<<FONT FACE="IM FELL French Canon" COLOR="#6b4a35">Tend</FONT><BR/>scripts, model>];
+  prune  [color="#6f82aa", label=<<FONT FACE="IM FELL French Canon" COLOR="#6f82aa">Prune</FONT><BR/>make check>];
+  bloom  [color="#c4506a", fillcolor="#f6e1e4", label=<<FONT FACE="IM FELL French Canon" COLOR="#9b2a44">Bloom</FONT><BR/>decide, share>];
+
+  sow -> tend -> prune -> bloom;
+  bloom -> tend [color="#9b2a44", style=dashed, constraint=false];
+}

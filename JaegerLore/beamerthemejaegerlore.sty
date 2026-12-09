@@ -1,0 +1,385 @@
+%% beamerthemejaegerlore -- giant machines, the hangar bay and the HUD.
+%%
+%% The look: night steel and a storm sea, the cyan of a cockpit display,
+%% hazard yellow and black, the orange of a chest reactor, red for alarms;
+%% stencilled titles, chamfered plates with rivets, HUD brackets and
+%% readouts, segmented power cells. Section dividers move to a red desert
+%% at dusk where a fallen machine lies half buried. Every ornament (reactor
+%% emblem, hazard bars, brackets, cells) is original TikZ.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \jl.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemejaegerlore}[2026/12/09 JaegerLore]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,fit,arrows.meta,shapes.geometric,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{jlnight}{HTML}{0B1217}   % deepest ground
+\definecolor{jlsteel}{HTML}{16212A}   % plate fill
+\definecolor{jlplate}{HTML}{22303A}   % raised plate, table rows
+\definecolor{jlgun}{HTML}{3C4C57}     % seams, quiet lines
+\definecolor{jlhud}{HTML}{4CCBEA}     % cockpit display cyan: structure, default
+\definecolor{jlhazard}{HTML}{F0BE2C}  % hazard yellow: emphasis
+\definecolor{jlreactor}{HTML}{FF8B33} % reactor orange: the key, work in progress
+\definecolor{jlalert}{HTML}{EC4A3C}   % alarm red: risk, failure
+\definecolor{jlgreen}{HTML}{5ED692}   % online, passed
+\definecolor{jldust}{HTML}{D9874C}    % desert dust
+\definecolor{jltext}{HTML}{DCE5EB}    % text
+\definecolor{jldim}{HTML}{7E8E99}     % secondary text
+
+\setbeamercolor{normal text}{fg=jltext,bg=jlnight}
+\setbeamercolor{background canvas}{bg=jlnight}
+\setbeamercolor{frametitle}{fg=jltext}
+\setbeamercolor{structure}{fg=jlhud}
+\setbeamercolor{alerted text}{fg=jlalert}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\jlfontpath}{fonts/}
+\setsansfont{Barlow Condensed}[
+  Path=\jlfontpath, Scale=1.14, Numbers=Lining,
+  UprightFont=BarlowCondensed-Medium.ttf, ItalicFont=BarlowCondensed-MediumItalic.ttf,
+  BoldFont=BarlowCondensed-Bold.ttf, BoldItalicFont=BarlowCondensed-BoldItalic.ttf]
+\setmainfont{Barlow Condensed}[
+  Path=\jlfontpath, Scale=1.14, Numbers=Lining,
+  UprightFont=BarlowCondensed-Medium.ttf, ItalicFont=BarlowCondensed-MediumItalic.ttf,
+  BoldFont=BarlowCondensed-Bold.ttf, BoldItalicFont=BarlowCondensed-BoldItalic.ttf]
+\newfontfamily\stencil{Saira Stencil One}[Path=\jlfontpath, UprightFont=SairaStencilOne-Regular.ttf]
+%% Labels: bold condensed capitals, spaced (a family of its own, so the word
+%% spaces widen with the letters).
+\newfontfamily\jllabel{Barlow Condensed}[Path=\jlfontpath, Scale=1.14,
+  UprightFont=BarlowCondensed-Bold.ttf, LetterSpace=10, WordSpace={1.6,1,0.3}]
+\setmonofont{Share Tech Mono}[Path=\jlfontpath, UprightFont=ShareTechMono-Regular.ttf, Scale=0.92]
+\newfontfamily\jlsymfont{DejaVu Sans}[Scale=0.85]
+\newcommand{\jlsym}[1]{{\jlsymfont#1}}
+\newunicodechar{→}{\jlsym{→}}
+\newunicodechar{←}{\jlsym{←}}
+\newunicodechar{↔}{\jlsym{↔}}
+\newunicodechar{✓}{\jlsym{✓}}
+\newunicodechar{✗}{\jlsym{✗}}
+\newunicodechar{⚠}{\jlsym{⚠}}
+\newunicodechar{×}{\jlsym{×}}
+\newunicodechar{≥}{\jlsym{≥}}
+\newunicodechar{≤}{\jlsym{≤}}
+\newunicodechar{▲}{\jlsym{▲}}
+
+%% -------------------------------------------------------------- ornaments
+%% The pics are drawn in centimetres: scale=0.3 makes a unit 3 mm.
+\tikzset{
+  %% The reactor: an outer ring with ticks, twelve curved turbine blades,
+  %% an inner ring and a glowing core. Radius 1.
+  pics/jlreactor/.style={code={
+    \fill[jlsteel] (0,0) circle (1);
+    \draw[jlgun,line width=1.4pt] (0,0) circle (1);
+    \draw[#1,line width=0.5pt] (0,0) circle (0.92);
+    \foreach \a in {0,10,...,350} \draw[#1,line width=0.4pt] (\a:0.92) -- (\a:0.84);
+    \foreach \a in {0,30,...,330}
+      \fill[jlgun,rotate=\a] (0.3,0.02) .. controls (0.5,0.12) and (0.68,0.16) .. (0.78,0.06)
+        -- (0.78,-0.06) .. controls (0.62,0.0) and (0.48,-0.04) .. (0.3,-0.08) -- cycle;
+    \fill[#1,opacity=0.25] (0,0) circle (0.34);
+    \fill[#1!60!white] (0,0) circle (0.22);
+    \fill[white,opacity=0.85] (0,0) circle (0.1);
+    \draw[#1,line width=0.6pt] (0,0) circle (0.3);
+  }},
+  pics/jlreactor/.default=jlreactor,
+  %% A hazard bar: yellow and black diagonal stripes, length 1, height 0.12.
+  pics/jlhazardbar/.style={code={
+    \begin{scope}
+      \clip (0,0) rectangle (1,0.12);
+      \fill[jlhazard] (0,0) rectangle (1,0.12);
+      \foreach \x in {-0.1,0,...,1.1} \fill[jlnight] (\x,0) -- ++(0.05,0) -- ++(0.12,0.12) -- ++(-0.05,0) -- cycle;
+    \end{scope}
+  }},
+  %% HUD bracket: an L of two short strokes (for the corners).
+  pics/jlbracket/.style={code={
+    \draw[#1,line width=0.8pt] (0,1) -- (0,0) -- (1,0);
+    \fill[#1] (0,0) circle (0.08);
+  }},
+  pics/jlbracket/.default=jlhud,
+  %% The emblem: a reactor inside a chamfered octagonal frame, HUD ticks
+  %% on four sides and a hazard bar below. Self-contained (no nested pics,
+  %% so it scales as one piece). Unit: about the reactor radius.
+  pics/jlemblem/.style={code={
+    \path[fill=jlnight,fill opacity=0.7,draw=jlhud,line width=0.8pt]
+      (-1.5,-0.62) -- (-1.5,0.62) -- (-0.62,1.5) -- (0.62,1.5) -- (1.5,0.62) -- (1.5,-0.62)
+      -- (0.62,-1.5) -- (-0.62,-1.5) -- cycle;
+    \foreach \a in {0,90,180,270} \draw[jlhud,line width=0.6pt,rotate=\a] (1.62,-0.3) -- (1.72,-0.3) -- (1.72,0.3) -- (1.62,0.3);
+    \begin{scope}[scale=1.15]
+    \fill[jlsteel] (0,0) circle (1);
+    \draw[jlgun,line width=1.4pt] (0,0) circle (1);
+    \draw[jlreactor,line width=0.5pt] (0,0) circle (0.92);
+    \foreach \a in {0,10,...,350} \draw[jlreactor,line width=0.4pt] (\a:0.92) -- (\a:0.84);
+    \foreach \a in {0,30,...,330}
+      \fill[jlgun,rotate=\a] (0.3,0.02) .. controls (0.5,0.12) and (0.68,0.16) .. (0.78,0.06)
+        -- (0.78,-0.06) .. controls (0.62,0.0) and (0.48,-0.04) .. (0.3,-0.08) -- cycle;
+    \fill[jlreactor,opacity=0.25] (0,0) circle (0.34);
+    \fill[jlreactor!60!white] (0,0) circle (0.22);
+    \fill[white,opacity=0.85] (0,0) circle (0.1);
+    \draw[jlreactor,line width=0.6pt] (0,0) circle (0.3);
+    \end{scope}
+    \begin{scope}
+      \clip (-1.2,-2.05) rectangle (1.2,-1.8);
+      \fill[jlhazard] (-1.2,-2.05) rectangle (1.2,-1.8);
+      \foreach \x in {-1.4,-1.2,...,1.2} \fill[jlnight] (\x,-2.05) -- ++(0.1,0) -- ++(0.25,0.25) -- ++(-0.1,0) -- cycle;
+    \end{scope}
+  }},
+}
+\newcommand{\jlemblem}[1][0.4]{\tikz[baseline=-0.5ex]\pic[scale=#1]{jlemblem};}
+\newcommand{\jlhazard}[1][2cm]{\tikz[baseline=0.3ex]\pic[x=#1,y=1.6cm]{jlhazardbar};}
+
+%% The HUD rule: a cyan line with ticks every tenth, a hazard block at the
+%% start and a triangle at the end.
+\newcommand{\jlrule}[1][0.5\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (0,-1.2mm) rectangle (1,1.2mm);
+    \pic[x=11mm,y=1.6cm] at (0,-0.9mm) {jlhazardbar};
+    \draw[jlhud,line width=0.6pt] (0.1,0) -- (1,0);
+    \foreach \t in {0.2,0.3,...,0.95} \draw[jlhud,line width=0.4pt] (\t,0) -- (\t,-0.9mm);
+    \fill[jlhud] (1,0) -- ++(-1.4mm,0.8mm) -- ++(0,-1.6mm) -- cycle;
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\jlmargin}
+\setlength{\jlmargin}{12mm}
+\setbeamersize{text margin left=\jlmargin, text margin right=\jlmargin}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[jlhud] (0,0) -- (1.2mm,0.75mm) -- (0,1.5mm) -- cycle;}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.25ex}{\tikz\fill[jlhazard] (0,0) rectangle (1mm,1mm);}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{jldim}{\textendash}}
+\setbeamertemplate{enumerate item}{\textcolor{jlhud}{\ttfamily0\insertenumlabel}}
+\setbeamertemplate{enumerate subitem}{\textcolor{jlhazard}{\ttfamily\alph{enumii}}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=jldim}
+\setlength{\leftmargini}{1.6em}
+
+\newcommand{\jlground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\jlground}}
+%% HUD brackets in the four corners and a readout at the top right.
+\newcommand{\jlreadout}{SYS NOMINAL // LINK 100\%}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \pic[scale=0.45] at (4mm,4mm) {jlbracket};
+    \pic[scale=0.45,rotate=90] at (\paperwidth-4mm,4mm) {jlbracket};
+    \pic[scale=0.45,rotate=180] at (\paperwidth-4mm,\paperheight-4mm) {jlbracket};
+    \pic[scale=0.45,rotate=270] at (4mm,\paperheight-4mm) {jlbracket};
+    \node[anchor=north east,inner sep=0pt,font=\ttfamily\tiny,text=jlhud!70]
+      at (\paperwidth-10mm,\paperheight-5mm) {\jlreadout};
+  \end{tikzpicture}}
+
+%% Frame titles: stencilled capitals over the HUD rule.
+\setbeamertemplate{frametitle}{%
+  \vskip4mm%
+  \parbox{\dimexpr\paperwidth-2\jlmargin\relax}{%
+    \raggedright\stencil\Large\color{jltext}\MakeUppercase{\insertframetitle}\par
+    \ifx\insertframesubtitle\@empty\else
+      {\normalfont\small\color{jldim}\insertframesubtitle\par}\fi}%
+  \par\vskip0.8mm\jlrule\par
+  \vskip0.8mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% Ten segments light up with progress; deck name and section on the left,
+%% a classification line in the middle, a mission counter on the right.
+\newcommand{\jlfooterclass}{restricted // briefing material}
+\newcommand{\jlfooterdeck}{DECK NAME}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathtruncatemacro{\jllit}{round(10*\insertframenumber/max(1,\inserttotalframenumber))}
+    \foreach \i in {1,...,10} {
+      \ifnum\i>\jllit\relax\def\jlc{jlgun}\else\def\jlc{jlhud}\fi
+      \fill[\jlc] ($(current page.south west)+(\jlmargin+\i*5mm-5mm,10mm)$) rectangle ++(4.2mm,1mm);}
+    \draw[jlgun,line width=0.4pt] ($(current page.south west)+(\jlmargin+51mm,10.5mm)$)
+      -- ($(current page.south east)+(-\jlmargin-24mm,10.5mm)$);
+    \node[anchor=west,inner sep=0pt,font=\footnotesize] at ($(current page.south west)+(\jlmargin,6.4mm)$)
+      {{\stencil\textcolor{jlhazard}{\jlfooterdeck}}\textcolor{jlgun}{\ //\ }%
+       \textcolor{jldim}{\MakeUppercase{\insertsectionhead}}};
+    \node[inner sep=0pt,font=\ttfamily\tiny] at ($(current page.south)+(0,6.4mm)$)
+      {\textcolor{jldim}{\MakeUppercase{\jlfooterclass}}};
+    \node[anchor=east,draw=jlhud,line width=0.5pt,inner xsep=2.4mm,inner ysep=1.2mm,
+      font=\ttfamily\footnotesize,chamfered rectangle,chamfered rectangle corners={north west,south east},
+      chamfered rectangle xsep=1.2mm]
+      at ($(current page.south east)+(-\jlmargin,8.6mm)$)
+      {\textcolor{jlhud}{\two@digits{\insertframenumber}}\textcolor{jldim}{/\two@digits{\inserttotalframenumber}}};
+  \end{tikzpicture}%
+  \vskip14mm}
+
+%% ------------------------------------------------------------------ plates
+%% \jlplatepath{node}{chamfer}: a plate with the top left and bottom right
+%% corners cut.
+\def\jlplatepath#1#2{%
+  ([xshift=#2]#1.north west) -- (#1.north east) -- ([yshift=#2]#1.south east)
+  -- ([xshift=-#2]#1.south east) -- (#1.south west) -- ([yshift=-#2]#1.north west) -- cycle}
+
+%% \jlpanel{width}{at}{content}: content on a dark plate with an edge, a
+%% header strip and rivets (title, closing). Set twice: once invisible to
+%% size the plate, then on top.
+\newcommand{\jlpanel}[3]{%
+  \node[opacity=0,inner xsep=6mm,inner ysep=5mm] (jlp) at (#2) {\parbox{#1}{#3}};
+  \path[fill=jlnight,fill opacity=0.86,draw=jlhud,line width=0.8pt] \jlplatepath{jlp}{5mm};
+  \pic[x=24mm,y=1.6cm] at ([xshift=7mm,yshift=-2.6mm]jlp.north west) {jlhazardbar};
+  \foreach \c/\dx/\dy in {north east/-2.2/-2.2, south west/2.2/2.2}
+    \fill[jlgun] ([xshift=\dx mm,yshift=\dy mm]jlp.\c) circle (0.6mm);
+  \node[inner xsep=6mm,inner ysep=5mm] at (#2) {\parbox{#1}{#3}};}
+
+%% ------------------------------------------------------------- title slide
+%% \jlkicker is the label above the title; a long title can renew
+%% \jltitlesize.
+\newcommand{\jlkicker}{Operations briefing}
+\newcommand{\jltitlesize}{\fontsize{30}{33}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \jlpanel{0.4\paperwidth}{$(current page.south west)+(0.29\paperwidth,0.47\paperheight)$}
+      {\raggedright\vspace*{2mm}
+       {\jllabel\small\color{jlhazard}\MakeUppercase{\jlkicker}\par}\vskip1.6mm
+       {\stencil\jltitlesize\selectfont\color{jltext}\MakeUppercase{\inserttitle}\par}\vskip1.6mm
+       {\large\color{jlhud}\insertsubtitle\par}\vskip1.4mm
+       \jlrule[0.36\paperwidth]\par\vskip1.6mm
+       {\ttfamily\footnotesize\color{jldim}OPERATOR\ \ \color{jltext}\insertauthor\par
+        \color{jldim}SITE\ \ \ \ \ \color{jltext}\insertinstitute\par
+        \color{jldim}DATE\ \ \ \ \ \color{jltext}\insertdate\par}}
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \jlsection{02}{Evidence}{what the data says}: on the desert at dusk, a
+%% huge outlined number, the title, a hazard bar.
+\newcommand{\jlsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\jlground}{bg_section}\renewcommand{\jlreadout}{}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at ($(current page.north west)+(0.07\paperwidth,-0.12\paperheight)$)
+      {\parbox{0.7\paperwidth}{\raggedright
+        {\stencil\fontsize{64}{60}\selectfont\color{jlhazard}#1\par}\vskip1.4mm
+        {\stencil\fontsize{30}{33}\selectfont\color{jltext}\MakeUppercase{#2}\par}\vskip1.6mm
+        \jlhazard[0.3\paperwidth]\par\vskip1.8mm
+        {\large\color{jltext}#3\par}}};
+    \node[anchor=north east,inner sep=0pt,font=\ttfamily\tiny,text=jltext!80]
+      at ($(current page.north east)+(-10mm,-5mm)$) {SECTOR #1 // SURFACE // DUST 0.42};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \jlclosing{Stand down.}{questions, contact}
+\newcommand{\jlclosing}[2]{%
+  {\renewcommand{\jlground}{bg_title}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \jlpanel{0.36\paperwidth}{$(current page.south west)+(0.29\paperwidth,0.45\paperheight)$}
+      {\raggedright\vspace*{2mm}
+       {\stencil\fontsize{30}{33}\selectfont\color{jltext}\MakeUppercase{#1}\par}\vskip1.4mm
+       \jlrule[0.32\paperwidth]\par\vskip1.6mm
+       {\color{jlhud}\normalsize #2\par}}
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% --------------------------------------------------------------- plate env
+%% \begin{plate}[accent]{Title} ... \end{plate}: a steel plate with cut
+%% corners, a header strip with the title in spaced capitals and a serial,
+%% and two rivets. Accents: jlhud (default), jlhazard, jlreactor, jlalert,
+%% jlgreen. An empty title is allowed.
+\newcounter{jlplate}
+\newtcolorbox{plate}[2][jlhud]{enhanced, boxrule=0pt, arc=0pt,
+  left=3mm, right=3mm, top=2.4mm, bottom=2.4mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{jltext}, before skip=1.6mm, after skip=1.4mm,
+  code={\stepcounter{jlplate}},
+  frame code={%
+    \path[fill=jlsteel,fill opacity=0.92,draw=#1,line width=0.6pt] \jlplatepath{frame}{2.6mm};
+    \fill[#1] ([xshift=2.6mm]frame.north west) rectangle ([xshift=9mm,yshift=-0.7mm]frame.north west);
+    \fill[jlgun] ([xshift=-2mm,yshift=-2mm]frame.north east) circle (0.5mm);
+    \fill[jlgun] ([xshift=2mm,yshift=2mm]frame.south west) circle (0.5mm);},
+  interior code={},
+  before upper={\if\relax\detokenize{#2}\relax\else
+    {\jllabel\scriptsize\color{#1}\MakeUppercase{#2}}\hfill
+    {\ttfamily\tiny\color{jldim}U-\two@digits{\thejlplate}}\par\vskip1mm\fi}}
+
+%% \begin{sync} the one message \end{sync}: two pilots linked -- a cyan bar
+%% and an orange bar on either side, a waveform across the top.
+\newtcolorbox{sync}{enhanced, boxrule=0pt, arc=0pt, frame hidden,
+  colback=jlsteel, opacityback=0.85, left=9mm, right=9mm, top=3.4mm, bottom=2.6mm, boxsep=0pt,
+  fontupper=\centering\large\color{jltext}, before skip=2mm, after skip=2mm,
+  overlay={%
+    \fill[jlhud] (frame.south west) rectangle ([xshift=1.6mm]frame.north west);
+    \fill[jlreactor] ([xshift=-1.6mm]frame.south east) rectangle (frame.north east);
+    \draw[jlgun,line width=0.4pt] ([xshift=4mm]frame.south west) -- ([xshift=-4mm]frame.south east);
+    \begin{scope}[shift={([xshift=6mm,yshift=-1.5mm]frame.north west)},
+        x={($(frame.north east)-(frame.north west)-(12mm,0)$)}]
+      \draw[jlhud,line width=0.5pt] plot[domain=0:0.5,samples=160,smooth]
+        (\x,{0.07*sin(\x*10800)*exp(-((\x-0.25)/0.14)^2)});
+      \draw[jlreactor,line width=0.5pt] plot[domain=0.5:1,samples=160,smooth]
+        (\x,{0.07*sin(\x*10800)*exp(-((\x-0.75)/0.14)^2)});
+    \end{scope}}}
+
+%% ----------------------------------------------------------------- console
+%% \begin{console}[label] commands \end{console}: cyan on black with a
+%% header strip. Verbatim (a listing): needs [fragile].
+\newtcblisting{console}[1][]{enhanced, listing only, arc=0pt, boxrule=0.6pt,
+  colback=black!92!jlhud, colframe=jlhud,
+  listing options={basicstyle=\ttfamily\footnotesize\color{jlhud},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  left=3mm, right=2mm, top=5.4mm, bottom=2mm, boxsep=0pt,
+  before skip=1.4mm, after skip=1.4mm,
+  overlay={%
+    \fill[jlhud] (frame.north west) rectangle ([yshift=-3.4mm]frame.north east);
+    \node[anchor=west,font=\jllabel\scriptsize,text=jlnight]
+      at ([xshift=2.4mm,yshift=-1.7mm]frame.north west) {CONSOLE};
+    \node[anchor=east,font=\ttfamily\tiny,text=jlnight]
+      at ([xshift=-2.4mm,yshift=-1.7mm]frame.north east) {#1};
+    \fill[jlhud] ([xshift=-4mm,yshift=2mm]frame.south east) rectangle ++(1.6mm,2.6mm);}}
+
+%% --------------------------------------------------------------------- tags
+%% \jltag[text]{fill}{TEXT}: a chamfered tag; \jltagline{colour}{TEXT}
+%% outlined. Presets: \online (done, passed), \charging (in progress),
+%% \standby (not started), \overheat (a warning), \offline (failed).
+\tikzset{jltagshape/.style={chamfered rectangle, chamfered rectangle corners={north west,south east},
+  chamfered rectangle xsep=0.9mm, inner xsep=2.4pt, inner ysep=1pt, font=\jllabel\tiny}}
+\newcommand{\jltag}[3][jlnight]{%
+  \tikz[baseline=(c.base)]\node[jltagshape,fill=#2,text=#1] (c) {\strut\MakeUppercase{#3}};}
+\newcommand{\jltagline}[2]{%
+  \tikz[baseline=(c.base)]\node[jltagshape,draw=#1,line width=0.45pt,text=#1] (c) {\strut\MakeUppercase{#2}};}
+\newcommand{\online}{\jltag{jlgreen}{online}}
+\newcommand{\charging}{\jltag{jlhazard}{charging}}
+\newcommand{\standby}{\jltagline{jldim}{standby}}
+\newcommand{\overheat}{\jltag{jlreactor}{overheat}}
+\newcommand{\offline}{\jltag[jltext]{jlalert}{offline}}
+
+%% -------------------------------------------------------------- power cells
+%% \jlcells{label}{n}: a rating out of five as power cells (\jlcells[3]
+%% for another scale).
+\newcommand{\jlcells}[3][5]{\par\noindent\hbox to \linewidth{#2\hfill
+  \tikz[baseline=-0.7ex]{\foreach \i in {1,...,#1} {
+    \ifnum\i>#3\relax\draw[jlgun,line width=0.5pt] (\i*3.6mm,-1.1mm) rectangle ++(2.8mm,2.2mm);
+    \else\fill[jlhud] (\i*3.6mm,-1.1mm) rectangle ++(2.8mm,2.2mm);\fi}
+    \fill[jldim] (#1*3.6mm+3.2mm,-0.6mm) rectangle ++(0.6mm,1.2mm);}}\par}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{jlgun}
+\newcommand{\colhead}[1]{\leavevmode{\jllabel\scriptsize\color{jlhud}\MakeUppercase{#1}}}
+\newcommand{\jlrows}{\rowcolors{2}{jlsteel}{jlplate}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{jlhud}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\jlfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{jldim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{jlhazard}{#1}}}
+\newcommand{\hud}[1]{\NoCaseChange{\textcolor{jlhud}{#1}}}
+\newcommand{\reactor}[1]{\NoCaseChange{\textcolor{jlreactor}{#1}}}
+\newcommand{\alarm}[1]{\NoCaseChange{\textcolor{jlalert}{#1}}}
+\newcommand{\dust}[1]{\NoCaseChange{\textcolor{jldust}{#1}}}
+\newcommand{\bignum}[2][jlhazard]{{\stencil\fontsize{30}{32}\selectfont\color{#1}#2}}
+
+\mode<all>

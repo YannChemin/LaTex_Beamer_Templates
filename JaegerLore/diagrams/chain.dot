@@ -1,0 +1,18 @@
+// Example Graphviz diagram in the JaegerLore palette: steel plates with
+// cyan edges, hazard yellow for the key step, reactor orange for the
+// check, alarm red dashes for the way back.
+digraph chain {
+  graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.45, pad=0.05];
+  node  [shape=box, style="filled", fillcolor="#16212a", penwidth=1.3,
+         color="#4ccbea", fontname="Barlow Condensed Medium", fontsize=16,
+         fontcolor="#dce5eb", margin="0.2,0.08"];
+  edge  [color="#4ccbea", penwidth=1.2, arrowsize=0.7];
+
+  scan   [label=<<FONT FACE="Saira Stencil One" COLOR="#4ccbea">SCAN</FONT><BR/>data, sources>];
+  sync   [label=<<FONT FACE="Saira Stencil One" COLOR="#4ccbea">SYNC</FONT><BR/>scripts, model>];
+  test   [color="#ff8b33", label=<<FONT FACE="Saira Stencil One" COLOR="#ff8b33">TEST</FONT><BR/>make check>];
+  deploy [color="#f0be2c", fillcolor="#2b2a1c", label=<<FONT FACE="Saira Stencil One" COLOR="#f0be2c">DEPLOY</FONT><BR/>decide, ship>];
+
+  scan -> sync -> test -> deploy;
+  deploy -> sync [color="#ec4a3c", style=dashed, constraint=false];
+}

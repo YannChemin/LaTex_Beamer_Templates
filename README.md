@@ -1,6 +1,6 @@
 # LaTeX Beamer templates (16:9)
 
-Six themed slide-deck templates. Each folder is self-contained: copy it,
+Eight themed slide-deck templates. Each folder is self-contained: copy it,
 run `make`, then replace the example slides. Each one builds a
 `presentation.pdf` that shows every slide type of its theme once, and each
 has a `make check` gate that fails if a frame overflows its page or a line
@@ -13,6 +13,8 @@ runs past the margin.
 | [`Grimdark/`](Grimdark/) | gothic power armour: gunmetal plates, gold trim, chapter blue, wax seals, parchment scroll | Cinzel, EB Garamond, Missaali |
 | [`DwarvenLore/`](DwarvenLore/) | halls under the mountain with Art Deco: stone and green marble, gold and forge fire, centred carved titles, sunbursts, stepped corners | Marcellus SC, Federo, Josefin Sans, Cabin |
 | [`ElvenLore/`](ElvenLore/) | the valley at twilight with Art Nouveau: ivory vellum, leaf green and autumn gold, whiplash rules, vines, arched panels, halos and starlight | Federant, Elsie, Cormorant Garamond |
+| [`Lisieux/`](Lisieux/) | abbey masonry, a cloister at dawn and climbing roses, in homage to Thérèse of Lisieux: limestone, Carmelite brown and cream, roses, a rose window, falling petals | IM FELL French Canon, Pinyon Script, EB Garamond |
+| [`JaegerLore/`](JaegerLore/) | giant machines: hangar bay in the rain, cockpit-display cyan, hazard stripes, reactor glow, riveted plates, HUD readouts; desert-at-dusk dividers | Saira Stencil One, Barlow Condensed, Share Tech Mono |
 | [`DungeonKitchen/`](DungeonKitchen/) | field-kitchen journal: burnt paper, hand-inked lines, recipe cards, speech bubbles, chalkboard, stamps, balance chart | Alegreya, Alegreya Sans, Comic Neue |
 
 ## Title pages
@@ -29,6 +31,10 @@ runs past the margin.
   <tr>
     <td align="center"><img src="previews/DwarvenLore_title.png" alt="DwarvenLore title page" width="420"><br><b>DwarvenLore</b></td>
     <td align="center"><img src="previews/ElvenLore_title.png" alt="ElvenLore title page" width="420"><br><b>ElvenLore</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/Lisieux_title.png" alt="Lisieux title page" width="420"><br><b>Lisieux</b></td>
+    <td align="center"><img src="previews/JaegerLore_title.png" alt="JaegerLore title page" width="420"><br><b>JaegerLore</b></td>
   </tr>
 </table>
 
@@ -59,6 +65,14 @@ Each example deck shows every slide type of its theme once.
 **ElvenLore**
 
 ![ElvenLore, all slides](previews/ElvenLore.png)
+
+**Lisieux**
+
+![Lisieux, all slides](previews/Lisieux.png)
+
+**JaegerLore**
+
+![JaegerLore, all slides](previews/JaegerLore.png)
 
 ## Use
 

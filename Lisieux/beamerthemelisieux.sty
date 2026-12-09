@@ -1,0 +1,408 @@
+%% beamerthemelisieux -- abbey stone, cloister and climbing roses.
+%%
+%% The look: pale limestone, the brown and cream of a Carmelite habit, roses
+%% from blush to crimson, leaf green and a little gold; round Romanesque
+%% arches, a cloister walk at dawn, a rose window, and roses climbing the
+%% frame with petals falling from them, after the saint who promised to let
+%% fall a shower of roses. Titles in IM FELL French Canon, the kicker and
+%% the closing in Pinyon Script, text in EB Garamond. Every ornament (rose,
+%% leaf, petal, cross, niche emblem, vines) is original TikZ.
+%%
+%% Engine: XeLaTeX (fontspec). Fonts in fonts/ (SIL OFL).
+%% Vocabulary: README.md. Macro prefix: \lx.
+%% SPDX-License-Identifier: Unlicense
+
+\ProvidesPackage{beamerthemelisieux}[2026/12/09 Lisieux]
+\mode<presentation>
+
+\RequirePackage{fontspec}
+\RequirePackage{newunicodechar}
+\RequirePackage[table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,fit,arrows.meta,shapes.geometric,shapes.misc}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{booktabs,tabularx,colortbl,array}
+
+%% ------------------------------------------------------------------ colours
+\definecolor{lxstone}{HTML}{F0E9DA}   % limestone page
+\definecolor{lxcard}{HTML}{FBF7EE}    % panel fill
+\definecolor{lxmist}{HTML}{EAE1CF}    % table rows
+\definecolor{lxink}{HTML}{3B2B22}     % text, brown-black ink
+\definecolor{lxhabit}{HTML}{6B4A35}   % Carmelite brown: structure, default accent
+\definecolor{lxcream}{HTML}{F3E8D0}   % the white mantle
+\definecolor{lxrose}{HTML}{C4506A}    % rose: emphasis, the key
+\definecolor{lxblush}{HTML}{E7B3BC}   % blush petals
+\definecolor{lxcrimson}{HTML}{9B2A44} % crimson: risk, alerts
+\definecolor{lxleaf}{HTML}{5D7A4B}    % leaf green: done, passed
+\definecolor{lxgold}{HTML}{B38A3E}    % gold: fine lines, numbers
+\definecolor{lxsky}{HTML}{6F82AA}     % dawn blue: the system side
+\definecolor{lxdim}{HTML}{857565}     % secondary text
+
+\setbeamercolor{normal text}{fg=lxink,bg=lxstone}
+\setbeamercolor{background canvas}{bg=lxstone}
+\setbeamercolor{frametitle}{fg=lxink}
+\setbeamercolor{structure}{fg=lxhabit}
+\setbeamercolor{alerted text}{fg=lxcrimson}
+
+%% -------------------------------------------------------------------- fonts
+\newcommand{\lxfontpath}{fonts/}
+\setmainfont{EB Garamond}[
+  Path=\lxfontpath, Scale=1.1, Numbers=Lining,
+  UprightFont=EBGaramond-Medium.otf, ItalicFont=EBGaramond-MediumItalic.otf,
+  BoldFont=EBGaramond-Bold.otf, BoldItalicFont=EBGaramond-BoldItalic.otf]
+\setsansfont{EB Garamond}[
+  Path=\lxfontpath, Scale=1.1, Numbers=Lining,
+  UprightFont=EBGaramond-Medium.otf, ItalicFont=EBGaramond-MediumItalic.otf,
+  BoldFont=EBGaramond-Bold.otf, BoldItalicFont=EBGaramond-BoldItalic.otf]
+\renewcommand{\familydefault}{\rmdefault}
+\usefonttheme{serif}
+\newfontfamily\fell{IM FELL French Canon}[Path=\lxfontpath,
+  UprightFont=IMFeFCrm28P.ttf, ItalicFont=IMFeFCit28P.ttf]
+\newfontfamily\fellsc{IM FELL French Canon SC}[Path=\lxfontpath, UprightFont=IMFeFCsc28P.ttf]
+%% Labels: the small capitals spaced out (a family of its own, so the word
+%% spaces widen with the letters).
+\newfontfamily\lxlabel{IM FELL French Canon SC}[Path=\lxfontpath, UprightFont=IMFeFCsc28P.ttf,
+  LetterSpace=6, WordSpace={1.5,1,0.3}]
+\newfontfamily\lxscript{Pinyon Script}[Path=\lxfontpath, UprightFont=PinyonScript-Regular.ttf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.76]
+\newfontfamily\lxsymfont{DejaVu Sans}[Scale=0.9]
+\newcommand{\lxsym}[1]{{\lxsymfont#1}}
+\newunicodechar{→}{\lxsym{→}}
+\newunicodechar{←}{\lxsym{←}}
+\newunicodechar{↔}{\lxsym{↔}}
+\newunicodechar{✓}{\lxsym{✓}}
+\newunicodechar{✗}{\lxsym{✗}}
+\newunicodechar{⚠}{\lxsym{⚠}}
+\newunicodechar{×}{\lxsym{×}}
+\newunicodechar{≥}{\lxsym{≥}}
+\newunicodechar{≤}{\lxsym{≤}}
+\newunicodechar{✠}{\lxsym{✠}}
+
+%% -------------------------------------------------------------- ornaments
+%% The pics are drawn in centimetres: scale=0.3 makes them 3 mm.
+\tikzset{
+  %% A rose seen from above: a disc, three spiralling petal arcs. Radius 1.
+  pics/lxrosepic/.style={code={
+    \fill[#1] (0,0) circle (1);
+    \draw[#1!65!black,line width=0.35pt] (-0.15,0.1) arc[start angle=160,end angle=400,radius=0.32];
+    \draw[#1!65!black,line width=0.35pt] (0.05,-0.55) arc[start angle=-80,end angle=150,radius=0.6];
+    \draw[#1!75!black,line width=0.3pt] (0.55,0.6) arc[start angle=50,end angle=200,radius=0.85];
+    \fill[white,opacity=0.25] (-0.35,0.45) circle (0.22);
+  }},
+  pics/lxrosepic/.default=lxrose,
+  %% A rose leaf, from the origin along x, length 1, with a serrated hint.
+  pics/lxleafpic/.style={code={
+    \fill[#1] (0,0) .. controls (0.25,0.3) and (0.75,0.3) .. (1,0)
+      .. controls (0.75,-0.3) and (0.25,-0.3) .. (0,0) -- cycle;
+    \draw[lxcard,line width=0.25pt,opacity=0.6] (0.08,0) -- (0.85,0);
+  }},
+  pics/lxleafpic/.default=lxleaf,
+  %% A single falling petal, length 1.
+  pics/lxpetal/.style={code={
+    \fill[#1] (0,0) .. controls (0.1,0.45) and (0.7,0.55) .. (1,0.15)
+      .. controls (0.8,-0.15) and (0.3,-0.25) .. (0,0) -- cycle;
+  }},
+  pics/lxpetal/.default=lxblush,
+  %% A small cross with rounded arm ends. Height 1.
+  pics/lxcross/.style={code={
+    \draw[#1,line width=0.9pt,line cap=round] (0,-0.5) -- (0,0.5) (-0.3,0.2) -- (0.3,0.2);
+  }},
+  pics/lxcross/.default=lxgold,
+  %% The emblem: a round-arched niche of stone, a rose on its stem inside,
+  %% a small cross above, petals falling at its foot. Unit: niche half-width.
+  pics/lxemblem/.style={code={
+    \path[fill=lxcream,draw=lxhabit,line width=1pt]
+      (-1,-1.5) -- (-1,0.3) arc[start angle=180,end angle=0,radius=1] -- (1,-1.5) -- cycle;
+    \draw[lxgold,line width=0.45pt]
+      (-0.82,-1.5) -- (-0.82,0.3) arc[start angle=180,end angle=0,radius=0.82] -- (0.82,-1.5);
+    \foreach \a in {180,160,...,0}
+      \draw[lxhabit,line width=0.4pt] ($(0,0.3)+(\a:1)$) -- ($(0,0.3)+(\a:1.22)$);
+    \draw[lxhabit,line width=1pt] (0,0.3) ++(180:1.22) arc[start angle=180,end angle=0,radius=1.22];
+    \draw[lxleaf,line width=0.9pt,line cap=round] (0,-1.5) .. controls (-0.15,-0.9) and (0.15,-0.5) .. (0,-0.1);
+    \pic[rotate=150,scale=0.42] at (-0.04,-0.85) {lxleafpic};
+    \pic[rotate=25,scale=0.38] at (0.05,-0.6) {lxleafpic};
+    \pic[scale=0.36] at (0,0.05) {lxrosepic};
+    \pic[scale=0.18] at (-0.42,-0.25) {lxrosepic=lxblush};
+    \draw[lxleaf,line width=0.6pt] (0.02,-1.1) .. controls (-0.3,-0.8) .. (-0.42,-0.42);
+    \pic[scale=0.42] at (0,1.78) {lxcross};
+    \pic[rotate=20,scale=0.2] at (0.45,-1.15) {lxpetal};
+    \pic[rotate=-40,scale=0.17] at (0.6,-0.7) {lxpetal=lxrose};
+    \pic[rotate=70,scale=0.15] at (-0.6,-1.25) {lxpetal};
+    \draw[lxhabit,line width=1pt] (-1.25,-1.5) -- (1.25,-1.5);
+  }},
+}
+\newcommand{\lxemblem}[1][0.4]{\tikz[baseline=-0.5ex]\pic[scale=#1]{lxemblem};}
+\newcommand{\lxrose}[1][lxrose]{\tikz[baseline=-0.6ex]\pic[scale=0.13]{lxrosepic=#1};}
+
+%% The rose rule: a stem with thorns and leaves, a rose a third of the way.
+\newcommand{\lxrule}[1][0.5\paperwidth]{%
+  \begin{tikzpicture}[x=#1]
+    \useasboundingbox (0,-1.8mm) rectangle (1,1.8mm);
+    \draw[lxleaf,line width=0.7pt,line cap=round] (0,0) .. controls (0.12,0.9mm) and (0.22,-0.9mm) .. (0.3,0);
+    \draw[lxhabit,line width=0.45pt,line cap=round] (0.34,0) -- (1,0);
+    \foreach \t in {0.08,0.2} \draw[lxleaf,line width=0.5pt] (\t,0.15mm) -- ++(0.5mm,0.7mm);
+    \pic[x=1cm,rotate=40,scale=0.28] at (0.11,0.3mm) {lxleafpic};
+    \pic[x=1cm,rotate=-140,scale=0.24] at (0.24,-0.2mm) {lxleafpic};
+    \pic[x=1cm,scale=0.14] at (0.32,0) {lxrosepic};
+    \fill[lxhabit] (1,0) circle (0.5mm);
+  \end{tikzpicture}}
+
+%% ------------------------------------------------------------- furniture
+\setbeamertemplate{navigation symbols}{}
+\newlength{\lxmargin}
+\setlength{\lxmargin}{12mm}
+\setbeamersize{text margin left=\lxmargin, text margin right=\lxmargin}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\pic[scale=0.09]{lxrosepic};}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\tikz\pic[rotate=20,scale=0.22]{lxleafpic};}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{lxdim}{\textendash}}
+\setbeamertemplate{enumerate item}{\textcolor{lxrose}{\fell\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{\textcolor{lxhabit}{\itshape\alph{enumii})}}
+\setbeamertemplate{caption}{\insertcaption}
+\setbeamerfont{caption}{size=\footnotesize,shape=\itshape}
+\setbeamercolor{caption}{fg=lxdim}
+\setlength{\leftmargini}{1.5em}
+
+\newcommand{\lxground}{bg_slide}
+\setbeamertemplate{background canvas}{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{figures/\lxground}}
+%% The page: a double brown line, a climbing rose up the lower left corner
+%% and petals drifting down from the upper right.
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \draw[lxhabit,line width=0.5pt,opacity=0.7] (3mm,3mm) rectangle (\paperwidth-3mm,\paperheight-3mm);
+    \draw[lxgold,line width=0.3pt,opacity=0.7] (4mm,4mm) rectangle (\paperwidth-4mm,\paperheight-4mm);
+    \begin{scope}[shift={(3mm,3mm)}]
+      \draw[lxleaf,line width=0.7pt,line cap=round] (1mm,0) .. controls (5mm,8mm) and (0mm,14mm) .. (4mm,22mm)
+        .. controls (6mm,27mm) and (3mm,31mm) .. (5mm,36mm);
+      \draw[lxleaf,line width=0.6pt,line cap=round] (2mm,4mm) .. controls (8mm,5mm) and (12mm,2mm) .. (18mm,4mm);
+      \pic[rotate=70,scale=0.3] at (3.4mm,9mm) {lxleafpic};
+      \pic[rotate=150,scale=0.26] at (2.4mm,17mm) {lxleafpic};
+      \pic[rotate=40,scale=0.24] at (5mm,28mm) {lxleafpic};
+      \pic[rotate=10,scale=0.26] at (12mm,3.6mm) {lxleafpic};
+      \pic[scale=0.17] at (4.4mm,22mm) {lxrosepic};
+      \pic[scale=0.13] at (5mm,36mm) {lxrosepic=lxblush};
+      \pic[scale=0.15] at (18mm,4mm) {lxrosepic=lxcrimson};
+    \end{scope}
+    \pic[rotate=-20,scale=0.22] at (\paperwidth-14mm,\paperheight-9mm) {lxpetal};
+    \pic[rotate=40,scale=0.18] at (\paperwidth-22mm,\paperheight-15mm) {lxpetal=lxrose};
+    \pic[rotate=-60,scale=0.16] at (\paperwidth-10mm,\paperheight-19mm) {lxpetal};
+  \end{tikzpicture}}
+
+%% Frame titles: left, in IM FELL, over the rose rule.
+\setbeamertemplate{frametitle}{%
+  \vskip3.6mm%
+  \parbox{\dimexpr\paperwidth-2\lxmargin\relax}{%
+    \raggedright\fell\Large\color{lxink}\insertframetitle\par
+    \ifx\insertframesubtitle\@empty\else
+      {\normalfont\itshape\small\color{lxdim}\insertframesubtitle\par}\fi}%
+  \par\vskip0.4mm\lxrule\par
+  \vskip0.6mm%
+}
+
+%% ------------------------------------------------------------------ footer
+%% A stem runs along the foot, with a rose at the current page; deck name
+%% on the left, a line in the middle, the page on the right.
+\newcommand{\lxfooterclass}{written in the cloister, offered with love}
+\newcommand{\lxfooterdeck}{Deck name}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \pgfmathsetmacro{\lxprog}{\insertframenumber/max(1,\inserttotalframenumber)}
+    \coordinate (bl) at ($(current page.south west)+(\lxmargin+12mm,10.5mm)$);
+    \coordinate (br) at ($(current page.south east)+(-\lxmargin,10.5mm)$);
+    \draw[lxhabit!35,line width=0.4pt] (bl) -- (br);
+    \draw[lxleaf,line width=0.8pt,line cap=round] (bl) -- ($(bl)!\lxprog!(br)$);
+    \pic[scale=0.13] at ($(bl)!\lxprog!(br)$) {lxrosepic};
+    \node[anchor=west,inner sep=0pt,font=\footnotesize] at ($(current page.south west)+(\lxmargin+12mm,6.6mm)$)
+      {{\fellsc\textcolor{lxhabit}{\lxfooterdeck}}\textcolor{lxrose}{\ \textperiodcentered\ }%
+       \textcolor{lxdim}{\itshape\insertsectionhead}};
+    \node[inner sep=0pt,font=\footnotesize] at ($(current page.south)+(0,6.6mm)$)
+      {\itshape\textcolor{lxdim}{\lxfooterclass}};
+    \node[anchor=east,inner sep=0pt,font=\footnotesize] at ($(current page.south east)+(-\lxmargin,6.6mm)$)
+      {{\fell\textcolor{lxrose}{\insertframenumber}}\textcolor{lxdim}{\ / \inserttotalframenumber}};
+  \end{tikzpicture}%
+  \vskip14mm}
+
+%% ----------------------------------------------------------- arched panel
+%% \lxarchpath{node}{rise}: a panel with a round-arched top, as a window of
+%% the cloister.
+\def\lxarchpath#1#2{%
+  (#1.south west) -- (#1.south east) -- ([yshift=-#2]#1.north east)
+  .. controls ([yshift=-0.45*#2]#1.north east) and ($(#1.north)!0.55!(#1.north east)$)
+  .. (#1.north) .. controls ($(#1.north)!0.55!(#1.north west)$) and ([yshift=-0.45*#2]#1.north west)
+  .. ([yshift=-#2]#1.north west) -- cycle}
+%% \lxpanel{width}{at}{content}: centred content on a cream panel with an
+%% arched top and a brown and gold double edge (title, closing). Set twice:
+%% once invisible to size the panel, then on top.
+\newcommand{\lxpanel}[3]{%
+  \node[opacity=0,inner xsep=6mm,inner ysep=4.5mm] (lxp) at (#2) {\parbox{#1}{\vspace*{7mm}#3}};
+  \path[fill=lxcard,fill opacity=0.94,draw=lxhabit,line width=0.9pt] \lxarchpath{lxp}{11mm};
+  \node[fit=(lxp),inner sep=-1.2mm] (lxpin) {};
+  \draw[lxgold,line width=0.4pt] \lxarchpath{lxpin}{10mm};
+  \pic[scale=0.32] at ([yshift=-4.6mm]lxp.north) {lxcross=lxgold};
+  \node[inner xsep=6mm,inner ysep=4.5mm] at (#2) {\parbox{#1}{\vspace*{7mm}#3}};}
+
+%% ------------------------------------------------------------- title slide
+%% \lxkicker is the line in script above the title; a long title can renew
+%% \lxtitlesize.
+\newcommand{\lxkicker}{The little way}
+\newcommand{\lxtitlesize}{\fontsize{26}{30}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner sep=0pt] at (current page.south west)
+      {\includegraphics[width=\paperwidth,height=\paperheight]{figures/bg_title}};
+    \lxpanel{0.46\paperwidth}{$(current page.south)+(0,0.43\paperheight)$}
+      {\centering
+       {\lxscript\fontsize{17}{20}\selectfont\color{lxrose}\lxkicker\par}\vskip1.2mm
+       {\fell\lxtitlesize\selectfont\color{lxink}\inserttitle\par}\vskip1.4mm
+       {\itshape\large\color{lxhabit}\insertsubtitle\par}\vskip1.2mm
+       \lxrule[0.3\paperwidth]\par\vskip1.4mm
+       {\normalsize\color{lxink}\insertauthor\par}
+       {\footnotesize\itshape\color{lxdim}\insertinstitute\textperiodcentered\ \insertdate\par}}
+  \end{tikzpicture}}
+
+%% --------------------------------------------------------- section divider
+%% \lxsection{II}{Evidence}{what the data says}: the rose window glows on
+%% the left (it is in the ground); numeral, title and rule on the right.
+\newcommand{\lxsection}[3]{%
+  \section{#2}%
+  {\renewcommand{\lxground}{bg_section}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=west,inner sep=0pt] at ($(current page.south west)+(0.53\paperwidth,0.5\paperheight)$)
+      {\parbox{0.44\paperwidth}{\raggedright
+        {\fell\fontsize{48}{48}\selectfont\color{lxblush}#1\par}\vskip2mm
+        {\fell\fontsize{26}{30}\selectfont\color{lxcream}#2\par}\vskip1mm
+        \lxrule[0.36\paperwidth]\par\vskip2mm
+        {\lxscript\fontsize{15}{19}\selectfont\color{lxblush}#3\par}}};
+    \foreach \x/\y/\r/\s in {0.62/0.86/20/0.3, 0.78/0.78/-40/0.24, 0.9/0.9/60/0.2, 0.7/0.16/-10/0.26, 0.93/0.24/35/0.22}
+      \pic[rotate=\r,scale=\s] at ($(current page.south west)+(\x\paperwidth,\y\paperheight)$) {lxpetal};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ---------------------------------------------------------- closing slide
+%% \lxclosing{Merci.}{questions, contact}
+\newcommand{\lxclosing}[2]{%
+  {\renewcommand{\lxground}{bg_title}%
+  \setbeamertemplate{background}{}%
+  \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \lxpanel{0.4\paperwidth}{$(current page.south)+(0,0.45\paperheight)$}
+      {\centering
+       {\lxscript\fontsize{34}{38}\selectfont\color{lxrose}#1\par}\vskip1mm
+       \lxrule[0.26\paperwidth]\par\vskip1.4mm
+       {\itshape\color{lxhabit}\normalsize #2\par}}
+    \foreach \x/\y/\r/\s in {0.3/0.9/20/0.3, 0.42/0.95/-40/0.24, 0.6/0.92/60/0.22, 0.72/0.85/-10/0.28, 0.5/0.12/35/0.24, 0.36/0.08/-70/0.2}
+      \pic[rotate=\r,scale=\s] at ($(current page.south west)+(\x\paperwidth,\y\paperheight)$) {lxpetal};
+  \end{tikzpicture}
+  \end{frame}}}
+
+%% ------------------------------------------------------------------- niches
+%% \begin{niche}[accent]{Title} ... \end{niche}: a cream panel with rounded
+%% shoulders, a double edge (accent outside, gold inside), a rose at the
+%% crown and the title in spaced small capitals between two leaves.
+%% Accents: lxhabit (default), lxrose, lxleaf, lxsky, lxcrimson. An empty
+%% title is allowed.
+\newcommand{\lxflank}[2]{{\centering\color{#1}%
+  \tikz[baseline=-0.6ex]\pic[rotate=180,scale=0.24]{lxleafpic=#1};\hspace{1mm}%
+  {\lxlabel\footnotesize\MakeLowercase{#2}}\hspace{1mm}%
+  \tikz[baseline=-0.6ex]\pic[scale=0.24]{lxleafpic=#1};\par}}
+\newtcolorbox{niche}[2][lxhabit]{enhanced, boxrule=0pt, arc=0pt,
+  left=3mm, right=3mm, top=3.6mm, bottom=2.4mm, boxsep=0pt,
+  fontupper=\small\raggedright\color{lxink}, before skip=1.6mm, after skip=1.4mm,
+  frame code={\path[fill=lxhabit,opacity=0.08] ([xshift=0.8mm,yshift=-0.8mm]frame.south west)
+      rectangle ([xshift=0.8mm,yshift=-3mm]frame.north east);
+    \path[fill=lxcard,fill opacity=0.96,draw=#1,line width=0.7pt,rounded corners=3.2mm]
+      (frame.south west) [sharp corners] -- (frame.south east) [rounded corners=3.2mm]
+      -- (frame.north east) -- (frame.north west) [sharp corners] -- (frame.south west) -- cycle;
+    \draw[lxgold,line width=0.3pt,rounded corners=2.4mm]
+      ([xshift=1mm,yshift=1mm]frame.south west) [sharp corners] -- ([xshift=-1mm,yshift=1mm]frame.south east)
+      [rounded corners=2.4mm] -- ([xshift=-1mm,yshift=-1mm]frame.north east)
+      -- ([xshift=1mm,yshift=-1mm]frame.north west) [sharp corners] -- cycle;
+    \pic[scale=0.14] at (frame.north) {lxrosepic=#1};},
+  interior code={},
+  before upper={\if\relax\detokenize{#2}\relax\else\lxflank{#1}{#2}\vskip0.8mm\fi}}
+
+%% \begin{petals} the one message \end{petals}: centred italic on a blush
+%% band between brown rules, a rose at each end and petals falling.
+\newtcolorbox{petals}{enhanced, boxrule=0pt, arc=0pt, frame hidden,
+  colback=lxblush, opacityback=0.28, left=14mm, right=14mm, top=2.8mm, bottom=2.8mm, boxsep=0pt,
+  fontupper=\centering\itshape\large\color{lxink}, before skip=2mm, after skip=2mm,
+  overlay={%
+    \draw[lxhabit,line width=0.6pt] (frame.north west) -- (frame.north east);
+    \draw[lxgold,line width=0.3pt] ([yshift=-0.8mm]frame.north west) -- ([yshift=-0.8mm]frame.north east);
+    \draw[lxhabit,line width=0.6pt] (frame.south west) -- (frame.south east);
+    \draw[lxgold,line width=0.3pt] ([yshift=0.8mm]frame.south west) -- ([yshift=0.8mm]frame.south east);
+    \foreach \s/\c in {1/west,-1/east} {
+      \begin{scope}[shift={(frame.\c)},xscale=\s]
+        \pic[rotate=150,scale=0.3] at (5.4mm,-0.6mm) {lxleafpic};
+        \pic[rotate=30,scale=0.28] at (5.6mm,0.6mm) {lxleafpic};
+        \pic[scale=0.2] at (6mm,0) {lxrosepic};
+      \end{scope}}
+    \pic[rotate=25,scale=0.16] at ([xshift=-10mm,yshift=-1.6mm]frame.south east) {lxpetal};
+    \pic[rotate=-35,scale=0.13] at ([xshift=-15mm,yshift=-3mm]frame.south east) {lxpetal=lxrose};}}
+
+%% ------------------------------------------------------------- scriptorium
+%% \begin{scriptorium}[label] commands \end{scriptorium}: cream text on
+%% Carmelite brown, a small cross by the label. Verbatim: needs [fragile].
+\newtcblisting{scriptorium}[1][]{enhanced, listing only, arc=1.6mm, boxrule=0.6pt,
+  colback=lxhabit!88!black, colframe=lxgold,
+  listing options={basicstyle=\ttfamily\footnotesize\color{lxcream},
+    columns=fullflexible, keepspaces=true, showstringspaces=false},
+  left=3mm, right=2mm, top=5mm, bottom=2mm, boxsep=0pt,
+  before skip=1.4mm, after skip=1.4mm,
+  overlay={%
+    \node[anchor=west,font=\lxlabel\scriptsize,text=lxblush]
+      at ([xshift=3mm,yshift=-2.4mm]frame.north west) {scriptorium};
+    \node[anchor=east,font=\tiny\ttfamily,text=lxcream!80]
+      at ([xshift=-7mm,yshift=-2.4mm]frame.north east) {#1};
+    \pic[scale=0.24] at ([xshift=-3.6mm,yshift=-2.4mm]frame.north east) {lxcross=lxblush};}}
+
+%% --------------------------------------------------------------------- tags
+%% \lxtag[text]{fill}{text}: a soft pill; \lxtagline{colour}{text}
+%% outlined. Presets: \bloomed (done), \inbud (in progress), \sown (not
+%% started), \thorn (a warning), \fallen (failed).
+\tikzset{lxtagshape/.style={rounded rectangle, inner xsep=3.2pt, inner ysep=1.3pt,
+  font=\lxlabel\scriptsize}}
+\newcommand{\lxtag}[3][lxcard]{%
+  \tikz[baseline=(c.base)]\node[lxtagshape,fill=#2,text=#1] (c) {\strut\MakeLowercase{#3}};}
+\newcommand{\lxtagline}[2]{%
+  \tikz[baseline=(c.base)]\node[lxtagshape,draw=#1,line width=0.45pt,text=#1] (c) {\strut\MakeLowercase{#2}};}
+\newcommand{\bloomed}{\lxtag{lxleaf}{bloomed}}
+\newcommand{\inbud}{\lxtag[lxink]{lxblush}{in bud}}
+\newcommand{\sown}{\lxtagline{lxdim}{sown}}
+\newcommand{\thorn}{\lxtag{lxgold}{thorn}}
+\newcommand{\fallen}{\lxtag{lxcrimson}{fallen}}
+
+%% ------------------------------------------------------------- rose rating
+%% \lxroses{label}{n}: a rating out of five as roses (\lxroses[3] for
+%% another scale); the missing ones are buds outlined.
+\newcommand{\lxroses}[3][5]{\par\noindent\hbox to \linewidth{#2\hfill
+  \tikz[baseline=-0.7ex]{\foreach \i in {1,...,#1} {
+    \ifnum\i>#3\relax\draw[lxdim!60,line width=0.4pt] (\i*4.2mm,0) circle (1.4mm);
+    \else\pic[scale=0.14] at (\i*4.2mm,0) {lxrosepic};\fi}}}\par}
+
+%% ------------------------------------------------------------------- tables
+\arrayrulecolor{lxhabit}
+\newcommand{\colhead}[1]{\leavevmode{\lxlabel\footnotesize\color{lxhabit}\MakeLowercase{#1}}}
+\newcommand{\lxrows}{\rowcolors{2}{lxcard!70!lxstone}{lxmist}}
+\newcommand{\code}[1]{\leavevmode{\ttfamily\color{lxhabit}#1}}
+
+%% ------------------------------------------------------------- conveniences
+\newcommand{\lxfig}[2][0.72]{%
+  \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}
+\newcommand{\dimtext}[1]{\NoCaseChange{\textcolor{lxdim}{#1}}}
+\newcommand{\hl}[1]{\NoCaseChange{\textcolor{lxrose}{#1}}}
+\newcommand{\habit}[1]{\NoCaseChange{\textcolor{lxhabit}{#1}}}
+\newcommand{\leaf}[1]{\NoCaseChange{\textcolor{lxleaf}{#1}}}
+\newcommand{\sky}[1]{\NoCaseChange{\textcolor{lxsky}{#1}}}
+\newcommand{\crimson}[1]{\NoCaseChange{\textcolor{lxcrimson}{#1}}}
+\newcommand{\bignum}[2][lxrose]{{\fell\fontsize{30}{32}\selectfont\color{#1}#2}}
+%% A lettrine for an opening paragraph: \lxinitial{T}he ...
+\newcommand{\lxinitial}[1]{{\fell\color{lxcrimson}\LARGE #1}}
+%% A quotation in script, for an epigraph: \lxquote{text}{source}.
+\newcommand{\lxquote}[2]{{\centering{\lxscript\Large\color{lxhabit}#1\par}
+  \vskip0.6mm{\footnotesize\itshape\color{lxdim}#2\par}}}
+
+\mode<all>

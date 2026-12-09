@@ -1,0 +1,211 @@
+%% Lecture template -- JaegerLore look (giant machines, hangar bay, HUD).
+%% Copy this folder, rename nothing, and replace the example slides. Every
+%% slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemejaegerlore}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\jlfooterdeck}{DECK NAME}
+\renewcommand{\jlfooterclass}{restricted // briefing material}
+\renewcommand{\jlkicker}{Operations briefing}
+\renewcommand{\jlreadout}{SYS NOMINAL // LINK 100\%}
+%% A long title can shrink: \renewcommand{\jltitlesize}{\fontsize{24}{27}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{sync}
+    State the question the deck answers, with the \hl{key word} in hazard
+    yellow. Two minds, one message: the one the room must keep.
+  \end{sync}
+  \vskip1mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.235\textwidth}
+    \begin{plate}{First option}
+      Cyan: the default plate, the display.
+    \end{plate}
+    \column{0.235\textwidth}
+    \begin{plate}[jlgreen]{Second option}
+      Green: online, passed, the steady way.
+    \end{plate}
+    \column{0.235\textwidth}
+    \begin{plate}[jlreactor]{Under load}
+      Reactor orange: work in progress, the key effort.
+    \end{plate}
+    \column{0.235\textwidth}
+    \begin{plate}[jlalert]{Risk}
+      Alarm red: the risk, what failed.
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Lists, Cells \& Colour}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \begin{enumerate}
+      \item Enumerations are numbered like a checklist.
+      \item Bullets are cyan pointers:
+        \begin{itemize}
+          \item sub-points take a hazard square;
+          \item \hl{hazard}, \hud{display}, \reactor{reactor}, \alarm{alarm}
+            and \dust{dust} for colour, \dimtext{grey} for asides.
+        \end{itemize}
+      \item \alert{Alert} text is alarm red.
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \begin{plate}{Readiness}
+      \jlcells{Armour}{4}
+      \jlcells{Power}{2}
+      \jlcells{Risk}{3}
+    \end{plate}
+    \begin{plate}[jlhazard]{}
+      A plate with an empty title. \hfill\bignum{63}
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Ledger}
+  \centering\small
+  \jlrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    Unit one     & What the first row says, in one line       & 42 & \online\\
+    Unit two     & Rows alternate steel and plate             & 27 & \charging\\
+    In the bay   & Column heads in spaced capitals            & 38 & \overheat\\
+    Unit four    & Not started yet                            & 0  & \standby\\
+    Lost at sea  & A risk, or what failed                     & 12 & \offline\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Tags: \code{\textbackslash jltag\{fill\}\{TEXT\}},
+  \code{\textbackslash jltagline\{colour\}\{TEXT\}}; \code{\textbackslash online},
+  \code{\textbackslash charging}, \code{\textbackslash overheat}, \code{\textbackslash standby},
+  \code{\textbackslash offline} are ready-made.}
+\end{frame}
+
+\jlsection{01}{Evidence}{what the data says, and where it was found}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+    \jlfig[0.6]{build/example_bars.pdf}
+    \column{0.34\textwidth}
+    \begin{plate}[jlhazard]{Main reactor}
+      \centering\bignum{63}\par\vskip1mm
+      \raggedright megawatts, the largest output. Every number on a slide
+      traces to a CSV in \code{data/}.
+    \end{plate}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\color{jldim}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \jlfig[0.34]{build/chain.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{plate}[jlreactor]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): cyan edges,
+    reactor orange for the check, hazard yellow for the decision, alarm-red
+    dashes for the way back.
+  \end{plate}
+\end{frame}
+
+\jlsection{02}{Method}{how it was built, bolt by bolt}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Console}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+\begin{console}[bash]
+$ cp -r JaegerLore ~/talks/2026_topic
+$ cd ~/talks/2026_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{console}
+    \column{0.44\textwidth}
+    \begin{plate}[jlreactor]{Commands}
+      A frame with a \code{console} box needs \code{[fragile]}; the
+      environment starts at column one.
+    \end{plate}
+    \begin{plate}{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{plate}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      jlstep/.style={draw=jlhud,line width=0.7pt,fill=jlsteel,text=jltext,
+        chamfered rectangle,chamfered rectangle corners={north west,south east},
+        chamfered rectangle xsep=2mm,minimum height=12mm,text width=21mm,align=center,font=\small},
+      arr/.style={-{Latex[length=2mm]},jlhud,line width=0.8pt}]
+    \node[jlstep] (a) {{\stencil\color{jlhud}SCAN}\\[0.4mm]gather};
+    \node[jlstep,right=8mm of a] (b) {{\stencil\color{jlhud}SYNC}\\[0.4mm]refine};
+    \node[jlstep,right=8mm of b,draw=jlreactor] (c) {{\stencil\color{jlreactor}TEST}\\[0.4mm]check};
+    \node[jlstep,right=8mm of c,draw=jlhazard] (d) {{\stencil\color{jlhazard}DEPLOY}\\[0.4mm]decide};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr,jlalert,dashed] (d.south) -- ++(0,-6mm) -| (b.south)
+      node[pos=0.25,below,font=\footnotesize,text=jlalert] {back to the bay};
+    \pic[x=1cm,y=1.6cm,xscale=2.2] at ($(a.north west)+(0,2mm)$) {jlhazardbar};
+    \pic[scale=0.4] at ($(d.north)+(0,11mm)$) {jlemblem};
+  \end{tikzpicture}
+  \vskip3mm
+  \raggedright\footnotesize\dimtext{The \code{jlemblem}, \code{jlreactor},
+  \code{jlhazardbar} and \code{jlbracket} pics are TikZ, so they go on any drawing:
+  \code{\textbackslash pic[scale=0.4] at (x,y) \{jlreactor\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{plate}{What we found}
+      One line per finding, each with its number.
+    \end{plate}
+    \column{0.31\textwidth}
+    \begin{plate}[jlhazard]{What we recommend}
+      The decision asked of the room.
+    \end{plate}
+    \column{0.31\textwidth}
+    \begin{plate}[jlalert]{What remains open}
+      Risks, unknowns, the next check.
+    \end{plate}
+  \end{columns}
+  \begin{sync}
+    The one sentence the room should repeat when the doors close.
+  \end{sync}
+\end{frame}
+
+\jlclosing{Stand down.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}

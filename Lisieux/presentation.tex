@@ -1,0 +1,214 @@
+%% Lecture template -- Lisieux look (abbey stone, cloister, climbing roses).
+%% Copy this folder, rename nothing, and replace the example slides. Every
+%% slide type of the theme is shown once.
+%% Numbers: data/*.csv (scripts/make_figures.py); diagrams: diagrams/*.dot;
+%% drawings: TikZ here. Build with `make`; `make check` must report 0 and 0.
+%% SPDX-License-Identifier: Unlicense
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemelisieux}
+%% For a French deck: \usepackage[french]{babel} \frenchsetup{StandardLists=true}
+%% before the theme, and \usetikzlibrary{babel} after it.
+\renewcommand{\lxfooterdeck}{Deck name}
+\renewcommand{\lxfooterclass}{written in the cloister, offered with love}
+\renewcommand{\lxkicker}{The little way}
+%% A long title can shrink: \renewcommand{\lxtitlesize}{\fontsize{21}{25}}
+
+\title{Deck Title}
+\subtitle{One line that says what the deck decides \& for whom}
+\author{Author Name}
+\institute{Occasion, venue}
+\date{9 December 2026}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}\setbeamertemplate{background}{}
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+\section{Briefing}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{The Question in One Line}
+  \begin{petals}
+    State the question the deck answers, with the \hl{key word} in rose.
+    The band holds the one message the audience must keep.
+  \end{petals}
+  \vskip1mm
+  \begin{columns}[T,onlytextwidth]
+    \column{0.235\textwidth}
+    \begin{niche}{First way}
+      Carmelite brown: the default niche.
+    \end{niche}
+    \column{0.235\textwidth}
+    \begin{niche}[lxsky]{Second way}
+      Dawn blue: the system side, the steady way.
+    \end{niche}
+    \column{0.235\textwidth}
+    \begin{niche}[lxrose]{The key}
+      Rose: what matters most, the result.
+    \end{niche}
+    \column{0.235\textwidth}
+    \begin{niche}[lxcrimson]{Risk}
+      Crimson: the risk, what failed.
+    \end{niche}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Lists, Roses \& Colour}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+    \lxinitial{E}{\itshape very list begins with small things.}
+    \begin{enumerate}
+      \item Enumerations are numbered in IM FELL.
+      \item Bullets are roses:
+        \begin{itemize}
+          \item sub-points take a leaf;
+          \item \hl{rose}, \habit{habit}, \leaf{leaf}, \sky{dawn} and
+            \crimson{crimson} for colour, \dimtext{stone} for asides.
+        \end{itemize}
+      \item \alert{Alert} text is crimson.
+    \end{enumerate}
+    \vskip3mm
+    \lxquote{Je veux passer mon Ciel \`a faire du bien sur la terre.}
+      {Th\'er\`ese of Lisieux, 1897 --- an epigraph with \code{\textbackslash lxquote}}
+    \column{0.42\textwidth}
+    \begin{niche}{Tally}
+      \lxroses{Yield}{4}
+      \lxroses{Effort}{2}
+      \lxroses{Risk}{3}
+    \end{niche}
+    \begin{niche}[lxrose]{}
+      A niche with an empty title. \hfill\bignum{63}
+    \end{niche}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Ledger}
+  \centering\small
+  \lxrows
+  \begin{tabularx}{\textwidth}{@{}l X r c@{}}
+    \toprule
+    \colhead{Item} & \colhead{What it means} & \colhead{Value} & \colhead{State}\\
+    \midrule
+    North walk        & What the first row says, in one line      & 42 & \bloomed\\
+    East walk         & Rows alternate cream and stone            & 27 & \inbud\\
+    Still in bud      & Column heads in spaced small capitals     & 38 & \thorn\\
+    West walk         & Not started yet                           & 0  & \sown\\
+    Lost to the frost & A risk, or what failed                    & 12 & \fallen\\
+    \bottomrule
+  \end{tabularx}
+  \vskip2mm
+  \raggedright\footnotesize\dimtext{Tags: \code{\textbackslash lxtag\{fill\}\{text\}},
+  \code{\textbackslash lxtagline\{colour\}\{text\}}; \code{\textbackslash bloomed},
+  \code{\textbackslash inbud}, \code{\textbackslash thorn}, \code{\textbackslash sown},
+  \code{\textbackslash fallen} are ready-made.}
+\end{frame}
+
+\lxsection{I}{Evidence}{what the data says, and where it grew}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Figure from data/}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.62\textwidth}
+    \lxfig[0.6]{build/example_bars.pdf}
+    \column{0.34\textwidth}
+    \begin{niche}[lxrose]{The rose garden}
+      \centering\bignum{63}\par\vskip1mm
+      \raggedright roses, the largest bed. Every number on a slide traces
+      to a CSV in \code{data/}.
+    \end{niche}
+  \end{columns}
+  \vskip1mm
+  {\footnotesize\itshape\color{lxdim}Source: \code{data/example.csv}, drawn by
+  \code{scripts/make\_figures.py}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Diagram from diagrams/}
+  \centering
+  \lxfig[0.36]{build/chain.pdf}
+  \vskip3mm
+  \raggedright
+  \begin{niche}[lxsky]{}
+    Graphviz with the bundled fonts (\code{diagrams/fonts.conf}): brown
+    edges, dawn blue for the check, rose for the decision, crimson dashes
+    for the way back.
+  \end{niche}
+\end{frame}
+
+\lxsection{II}{Method}{how it was tended, day after day}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}[fragile]{The Scriptorium}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+\begin{scriptorium}[bash]
+$ cp -r Lisieux ~/talks/2026_topic
+$ cd ~/talks/2026_topic
+$ make && make check
+presentation: 0 frame(s) overflowing,
+  0 overfull line(s)
+\end{scriptorium}
+    \column{0.44\textwidth}
+    \begin{niche}[lxsky]{Commands}
+      A frame with a \code{scriptorium} box needs \code{[fragile]}; the
+      environment starts at column one.
+    \end{niche}
+    \begin{niche}{Label}
+      The optional argument is the label at the top right: \code{bash},
+      \code{python}, a host name.
+    \end{niche}
+  \end{columns}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{A Drawing in TikZ}
+  \centering
+  \begin{tikzpicture}[
+      lxstep/.style={draw=lxhabit,line width=0.7pt,fill=lxcard,text=lxink,
+        rounded corners=2.4mm,minimum height=13mm,text width=22mm,align=center,font=\small},
+      arr/.style={-{Latex[length=2mm]},lxhabit,line width=0.7pt}]
+    \node[lxstep] (a) {{\fell\color{lxhabit}Sow}\\[0.4mm]gather};
+    \node[lxstep,right=8mm of a] (b) {{\fell\color{lxhabit}Tend}\\[0.4mm]refine};
+    \node[lxstep,right=8mm of b,draw=lxsky] (c) {{\fell\color{lxsky}Prune}\\[0.4mm]check};
+    \node[lxstep,right=8mm of c,draw=lxrose,fill=lxblush!35] (d) {{\fell\color{lxcrimson}Bloom}\\[0.4mm]decide};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr,lxcrimson,dashed] (d.south) .. controls +(0,-12mm) and +(0,-12mm) .. (b.south)
+      node[pos=0.5,below,font=\footnotesize\itshape,text=lxcrimson] {back to the root};
+    \pic[scale=0.2] at (d.north east) {lxrosepic};
+    \pic[rotate=200,scale=0.3] at ($(d.north east)+(-1mm,0.6mm)$) {lxleafpic};
+    \pic[scale=0.36] at ($(a.north west)+(-2mm,9mm)$) {lxemblem};
+  \end{tikzpicture}
+  \vskip4mm
+  \raggedright\footnotesize\dimtext{The \code{lxemblem}, \code{lxrosepic},
+  \code{lxleafpic}, \code{lxpetal} and \code{lxcross} pics are TikZ, so they go
+  on any drawing: \code{\textbackslash pic[scale=0.2] at (x,y) \{lxrosepic\};}.}
+\end{frame}
+
+%% ----------------------------------------------------------------------------
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+    \begin{niche}{What we found}
+      One line per finding, each with its number.
+    \end{niche}
+    \column{0.31\textwidth}
+    \begin{niche}[lxrose]{What we recommend}
+      The decision asked of the audience.
+    \end{niche}
+    \column{0.31\textwidth}
+    \begin{niche}[lxcrimson]{What remains open}
+      Risks, unknowns, the next check.
+    \end{niche}
+  \end{columns}
+  \begin{petals}
+    The one sentence the audience should carry home.
+  \end{petals}
+\end{frame}
+
+\lxclosing{Merci.}{Questions \textperiodcentered{} contact \textperiodcentered{} next date}
+
+\end{document}

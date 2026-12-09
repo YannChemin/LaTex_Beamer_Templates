@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (hud), key (hazard), work (reactor), alert (alarm)
+item,value,group
+Unit one,42,base
+Unit two,27,base
+Main reactor,63,key
+In the bay,38,work
+Lost at sea,12,alert

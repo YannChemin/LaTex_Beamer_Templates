@@ -1,0 +1,8 @@
+# Example data for scripts/make_figures.py; replace it with the deck's own.
+# group: base (habit), key (rose), work (sky), alert (crimson)
+item,value,group
+North walk,42,base
+East walk,27,base
+The rose garden,63,key
+Still in bud,38,work
+Lost to the frost,12,alert
